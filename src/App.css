@@ -2166,7 +2166,7 @@
 .interview-summary-info h3 {
   margin: 0 0 5px;
   color: #26364d;
-  font-size: 13px;
+  font-size: 15px;
   font-weight: 600;
   white-space: nowrap;
 }
@@ -2180,7 +2180,7 @@
 
 .interview-summary-change {
   color: #20ad70;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 700;
   white-space: nowrap;
 }
@@ -2226,7 +2226,7 @@
 .interview-feature-title h2 {
   margin: 0;
   color: #26364d;
-  font-size: 17px;
+  font-size: 19px;
 }
 
 .interview-view-all {
@@ -2234,7 +2234,7 @@
   background: transparent;
   color: #3478f6;
   font-family: inherit;
-  font-size: 12px;
+  font-size: 15px;
   font-weight: 600;
   cursor: pointer;
 }
@@ -2315,7 +2315,7 @@
 .upcoming-interview-company span {
   overflow: hidden;
   color: #8491a3;
-  font-size: 11px;
+  font-size: 15px;
   text-overflow: ellipsis;
 }
 
@@ -2431,14 +2431,14 @@
 .interview-reminder-panel h2 {
   margin: 8px 0 5px;
   color: #17243a;
-  font-size: 19px;
+  font-size: 25px;
 }
 
 .interview-reminder-panel p {
   max-width: 300px;
   margin: 0;
   color: #718096;
-  font-size: 12px;
+  font-size: 16px;
   line-height: 1.6;
 }
 
@@ -2558,7 +2558,7 @@
 .interview-management-table th {
   padding: 13px 10px;
   color: #34445c;
-  font-size: 12px;
+  font-size: 15px;
   font-weight: 700;
 }
 
@@ -2566,7 +2566,7 @@
   padding: 10px;
   border-bottom: 1px solid #e9edf3;
   color: #34445c;
-  font-size: 12px;
+  font-size: 18px;
 }
 
 .interview-management-table input[type="checkbox"] {
@@ -2584,7 +2584,7 @@
 
 .interview-company-cell strong {
   color: #26364d;
-  font-size: 12px;
+  font-size: 16px;
 }
 
 /* Round Badges */
@@ -4808,4 +4808,974 @@
   .analytics-company-table td {
     padding: 9px 10px;
   }
+}
+
+/* ================================
+   APPLYTRACK SETTINGS PAGE
+================================ */
+
+.settings-page {
+  width: 100%;
+  color: #17243a;
+  padding-bottom: 35px;
+}
+
+.settings-heading {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin: 8px 0 26px;
+}
+
+.settings-heading-icon {
+  width: 68px;
+  height: 68px;
+  display: grid;
+  place-items: center;
+  border-radius: 20px;
+  background: #e8f0ff;
+  color: #2463eb;
+}
+
+.settings-heading h1 {
+  font-size: 27px;
+  margin: 0 0 6px;
+  font-weight: 750;
+}
+
+.settings-heading p,
+.settings-card-header p {
+  margin: 0;
+  color: #718096;
+  font-size: 14px;
+}
+
+.settings-message {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 13px 16px;
+  margin-bottom: 20px;
+  border-radius: 10px;
+  font-size: 14px;
+}
+
+.settings-message.success {
+  background: #e9f9f0;
+  color: #16834a;
+}
+
+.settings-message.error {
+  background: #fff0f0;
+  color: #c93434;
+}
+
+.settings-message button {
+  margin-left: auto;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font-size: 22px;
+  cursor: pointer;
+}
+
+.settings-layout {
+  display: grid;
+  grid-template-columns: 255px minmax(0, 1fr);
+  gap: 22px;
+  align-items: start;
+}
+
+.settings-navigation,
+.settings-card {
+  background: #fff;
+  border: 1px solid #e5eaf2;
+  border-radius: 16px;
+  box-shadow: 0 4px 16px rgba(24, 43, 75, 0.035);
+}
+
+.settings-navigation {
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.settings-nav-item {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 14px 13px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: #34445c;
+  font-size: 14px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.settings-nav-item:hover {
+  background: #f2f6ff;
+  color: #2463eb;
+}
+
+.settings-nav-item.active {
+  background: #eaf1ff;
+  color: #2463eb;
+}
+
+.settings-nav-item.danger-nav {
+  color: #d94848;
+}
+
+.settings-main {
+  min-width: 0;
+}
+
+.settings-card {
+  padding: 25px;
+  min-width: 0;
+}
+
+.settings-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  padding-bottom: 20px;
+  margin-bottom: 22px;
+  border-bottom: 1px solid #edf0f5;
+}
+
+.settings-card-header h2 {
+  margin: 0 0 7px;
+  font-size: 21px;
+  font-weight: 750;
+  color: #17243a;
+}
+
+.settings-profile-top {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  margin: 10px 15px 28px;
+}
+
+.settings-avatar-wrap {
+  position: relative;
+  width: 105px;
+  height: 105px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #e7efff;
+  color: #2463eb;
+  font-size: 29px;
+  font-weight: 750;
+  overflow: visible;
+}
+
+.settings-avatar-wrap img {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.avatar-upload {
+  position: absolute;
+  bottom: 0;
+  right: -2px;
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border: 3px solid white;
+  border-radius: 50%;
+  background: #263b59;
+  color: white;
+  cursor: pointer;
+}
+
+.avatar-upload input {
+  display: none;
+}
+
+.settings-user-details h3 {
+  margin: 0 0 8px;
+  font-size: 22px;
+}
+
+.settings-user-details p {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 8px 0;
+  color: #607087;
+  font-size: 14px;
+}
+
+.settings-role {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 11px;
+  border-radius: 20px;
+  background: #eaf1ff;
+  color: #2463eb;
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.settings-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 19px;
+}
+
+.settings-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 18px;
+  color: #34445c;
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.settings-field input {
+  width: 100%;
+  min-width: 0;
+  height: 48px;
+  padding: 0 14px;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  outline: none;
+  background: #fff;
+  color: #17243a;
+  font-size: 14px;
+  font-weight: 450;
+  transition: 0.2s ease;
+}
+
+.settings-field input:focus {
+  border-color: #3977f6;
+  box-shadow: 0 0 0 3px rgba(57, 119, 246, 0.1);
+}
+
+.settings-form-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 8px;
+}
+
+.settings-primary-btn,
+.settings-secondary-btn,
+.settings-delete-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-height: 44px;
+  padding: 0 19px;
+  border: 0;
+  border-radius: 9px;
+  font-size: 14px;
+  font-weight: 650;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.settings-primary-btn {
+  background: #2868ed;
+  color: white;
+}
+
+.settings-primary-btn:hover {
+  background: #1555d5;
+}
+
+.settings-secondary-btn {
+  background: #edf3ff;
+  color: #2463eb;
+}
+
+.settings-secondary-btn:hover {
+  background: #dfeaff;
+}
+
+.settings-delete-btn {
+  background: #d93636;
+  color: white;
+}
+
+.settings-delete-btn:hover {
+  background: #b92323;
+}
+
+.settings-primary-btn:disabled,
+.settings-delete-btn:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+/* Notification preferences */
+
+.settings-option-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.settings-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 20px 3px;
+  border-bottom: 1px solid #edf0f5;
+}
+
+.settings-option h3,
+.settings-privacy-panel h3,
+.settings-danger-panel h3 {
+  margin: 0 0 6px;
+  font-size: 15px;
+}
+
+.settings-option p,
+.settings-privacy-panel p,
+.settings-danger-panel p {
+  margin: 0;
+  color: #78869a;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.settings-switch {
+  width: 47px;
+  height: 26px;
+  flex-shrink: 0;
+  padding: 3px;
+  border: 0;
+  border-radius: 30px;
+  background: #cbd3df;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.settings-switch span {
+  display: block;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: white;
+  transition: 0.2s ease;
+}
+
+.settings-switch.on {
+  background: #2868ed;
+}
+
+.settings-switch.on span {
+  transform: translateX(21px);
+}
+
+.settings-note {
+  margin: 20px 0 0;
+  padding: 13px 15px;
+  border-radius: 9px;
+  background: #f4f7fc;
+  color: #687990;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+/* Security */
+
+.settings-security-info {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 17px;
+  margin-bottom: 23px;
+  border-radius: 11px;
+  background: #f2f6ff;
+  color: #2868ed;
+}
+
+.settings-security-info strong {
+  color: #24334a;
+  font-size: 14px;
+}
+
+.settings-security-info p {
+  margin: 5px 0 0;
+  color: #75839a;
+  font-size: 12px;
+}
+
+.settings-password-wrap {
+  position: relative;
+}
+
+.settings-password-wrap input {
+  padding-right: 48px;
+}
+
+.settings-password-wrap button {
+  position: absolute;
+  top: 50%;
+  right: 13px;
+  transform: translateY(-50%);
+  border: 0;
+  background: transparent;
+  color: #75839a;
+  cursor: pointer;
+}
+
+/* Appearance */
+
+.settings-theme-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.settings-theme-card {
+  position: relative;
+  padding: 13px;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  background: white;
+  color: #34445c;
+  text-align: left;
+  cursor: pointer;
+}
+
+.settings-theme-card.selected {
+  border: 2px solid #2868ed;
+  padding: 12px;
+  background: #f7faff;
+}
+
+.settings-theme-card > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 13px;
+  font-size: 14px;
+  font-weight: 650;
+}
+
+.settings-theme-card > svg:last-child {
+  position: absolute;
+  top: 15px;
+  right: 15px;
+  color: #2868ed;
+}
+
+.theme-preview {
+  height: 115px;
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  padding: 12px;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+}
+
+.theme-preview div {
+  height: 75px;
+  border-radius: 5px;
+}
+
+.light-preview {
+  background: #f3f6fc;
+}
+
+.light-preview div:first-child {
+  width: 25%;
+  background: #203651;
+}
+
+.light-preview div:nth-child(2) {
+  width: 45%;
+  background: white;
+  border: 1px solid #e2e8f0;
+}
+
+.light-preview div:last-child {
+  flex: 1;
+  background: #dce8ff;
+}
+
+.dark-preview {
+  background: #101b2b;
+}
+
+.dark-preview div:first-child {
+  width: 25%;
+  background: #071222;
+}
+
+.dark-preview div:nth-child(2) {
+  width: 45%;
+  background: #25354d;
+}
+
+.dark-preview div:last-child {
+  flex: 1;
+  background: #364d6d;
+}
+
+/* Data and privacy */
+
+.settings-privacy-panel {
+  display: flex;
+  align-items: center;
+  gap: 17px;
+  padding: 20px;
+  border: 1px solid #e6ebf3;
+  border-radius: 12px;
+}
+
+.privacy-icon,
+.danger-icon {
+  width: 48px;
+  height: 48px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  background: #eaf1ff;
+  color: #2868ed;
+}
+
+.settings-privacy-panel > div:nth-child(2) {
+  flex: 1;
+}
+
+/* Delete account */
+
+.settings-danger-card {
+  border-color: #f2dede;
+}
+
+.settings-danger-panel {
+  padding: 25px;
+  border: 1px solid #f2dada;
+  border-radius: 12px;
+  background: #fffafa;
+}
+
+.danger-icon {
+  margin-bottom: 16px;
+  background: #ffe9e9;
+  color: #d93636;
+}
+
+.settings-danger-panel h3 {
+  font-size: 17px;
+  color: #b92323;
+  margin-bottom: 9px;
+}
+
+.settings-danger-panel p {
+  max-width: 570px;
+  margin-bottom: 20px;
+}
+
+.settings-loading {
+  min-height: 300px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  color: #687990;
+}
+
+.settings-spinner {
+  animation: settings-spin 1s linear infinite;
+}
+
+@keyframes settings-spin {
+  to { transform: rotate(360deg); }
+}
+
+/* Responsive */
+
+@media (max-width: 900px) {
+  .settings-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .settings-navigation {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .settings-nav-item {
+    justify-content: center;
+    padding: 12px 8px;
+    font-size: 12px;
+  }
+}
+
+@media (max-width: 600px) {
+  .settings-heading {
+    gap: 12px;
+  }
+
+  .settings-heading-icon {
+    width: 52px;
+    height: 52px;
+    border-radius: 14px;
+  }
+
+  .settings-heading h1 {
+    font-size: 23px;
+  }
+
+  .settings-heading p {
+    font-size: 12px;
+  }
+
+  .settings-navigation {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .settings-card {
+    padding: 17px;
+  }
+
+  .settings-card-header h2 {
+    font-size: 18px;
+  }
+
+  .settings-profile-top {
+    margin: 5px 0 23px;
+    gap: 15px;
+  }
+
+  .settings-avatar-wrap {
+    width: 75px;
+    height: 75px;
+    font-size: 23px;
+  }
+
+  .settings-user-details h3 {
+    font-size: 17px;
+  }
+
+  .settings-user-details p {
+    font-size: 11px;
+  }
+
+  .settings-form-grid,
+  .settings-theme-grid {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+
+  .settings-privacy-panel {
+    align-items: flex-start;
+    flex-wrap: wrap;
+  }
+
+  .settings-privacy-panel > div:nth-child(2) {
+    min-width: 65%;
+  }
+
+  .settings-privacy-panel .settings-secondary-btn {
+    width: 100%;
+  }
+
+  .settings-form-actions .settings-primary-btn {
+    width: 100%;
+  }
+}
+
+
+/* =========================================
+   APPLYTRACK - ALL PAGES DARK THEME
+========================================= */
+
+/* Main page backgrounds and text */
+
+[data-theme="dark"] .dashboard-home,
+[data-theme="dark"] .applications-page,
+[data-theme="dark"] .interviews-page,
+[data-theme="dark"] .calendar-page,
+[data-theme="dark"] .analytics-page,
+[data-theme="dark"] .settings-page {
+  color: #dce5f1;
+}
+
+/* Main headings */
+
+[data-theme="dark"] .dashboard-content h1,
+[data-theme="dark"] .dashboard-content h2,
+[data-theme="dark"] .dashboard-content h3,
+[data-theme="dark"] .dashboard-content h4 {
+  color: #f1f5fb;
+}
+
+/* Descriptions and secondary text */
+
+[data-theme="dark"] .dashboard-content p,
+[data-theme="dark"] .dashboard-content label {
+  color: #a5b2c5;
+}
+
+/* Dashboard cards and panels */
+
+[data-theme="dark"] .dashboard-stat-card,
+[data-theme="dark"] .dashboard-panel,
+[data-theme="dark"] .application-summary-card,
+[data-theme="dark"] .applications-table-panel,
+[data-theme="dark"] .interview-summary-card,
+[data-theme="dark"] .interview-upcoming-panel,
+[data-theme="dark"] .interview-reminder-panel,
+[data-theme="dark"] .interview-table-panel,
+[data-theme="dark"] .settings-card,
+[data-theme="dark"] .settings-navigation,
+[data-theme="dark"] .analytics-panel,
+[data-theme="dark"] .analytics-stat-card {
+  background: #172438;
+  border-color: #2b3a50;
+  box-shadow: none;
+}
+
+/* Calendar and other page cards */
+[data-theme="dark"] [class*="calendar-"],
+[data-theme="dark"] [class*="analytics-"],
+[data-theme="dark"] [class*="interview-"] {
+  scrollbar-color: #42536c #172438;
+}
+
+/* Dashboard headings and statistics */
+
+[data-theme="dark"] .dashboard-welcome h1,
+[data-theme="dark"] .stat-card-info h2,
+[data-theme="dark"] .panel-heading h3,
+[data-theme="dark"] .status-chart-center strong {
+  color: #f1f5fb;
+}
+
+[data-theme="dark"] .dashboard-welcome p,
+[data-theme="dark"] .stat-card-info p,
+[data-theme="dark"] .panel-heading p,
+[data-theme="dark"] .status-chart-center span,
+[data-theme="dark"] .status-legend-item > span,
+[data-theme="dark"] .status-legend-item strong {
+  color: #a5b2c5;
+}
+
+[data-theme="dark"] .dashboard-date {
+  background: #172438;
+  border-color: #35465e;
+  color: #cbd5e1;
+}
+
+/* Applications and interviews tables */
+
+[data-theme="dark"] .applications-table th,
+[data-theme="dark"] .management-table thead,
+[data-theme="dark"] .management-table th,
+[data-theme="dark"] .interview-management-table thead,
+[data-theme="dark"] .interview-management-table th,
+[data-theme="dark"] .analytics-company-table thead {
+  background: #22334b;
+  color: #e5edf8;
+}
+
+[data-theme="dark"] .applications-table td,
+[data-theme="dark"] .management-table td,
+[data-theme="dark"] .interview-management-table td,
+[data-theme="dark"] .analytics-company-table td {
+  color: #cbd5e1;
+  border-bottom-color: #2b3a50;
+}
+
+[data-theme="dark"] .company-cell strong,
+[data-theme="dark"] .application-company-cell strong,
+[data-theme="dark"] .interview-details strong,
+[data-theme="dark"] .upcoming-interview-company strong,
+[data-theme="dark"] .analytics-company-name strong {
+  color: #f1f5fb;
+}
+
+[data-theme="dark"] .management-table tbody tr:hover,
+[data-theme="dark"] .analytics-company-table tbody tr:hover {
+  background: #203149;
+}
+
+/* Search, filters and form fields */
+
+[data-theme="dark"] .applications-toolbar select,
+[data-theme="dark"] .applications-search,
+[data-theme="dark"] .interview-toolbar select,
+[data-theme="dark"] .interview-search,
+[data-theme="dark"] .settings-field input,
+[data-theme="dark"] .application-modal form input,
+[data-theme="dark"] .application-modal form select {
+  background: #101c2d;
+  border-color: #35465e;
+  color: #e5edf8;
+}
+
+[data-theme="dark"] .applications-search input,
+[data-theme="dark"] .interview-search input {
+  color: #e5edf8;
+}
+
+[data-theme="dark"] .applications-search input::placeholder,
+[data-theme="dark"] .interview-search input::placeholder {
+  color: #8291a7;
+}
+
+/* Modals and popups */
+
+[data-theme="dark"] .application-modal {
+  background: #172438;
+  border: 1px solid #35465e;
+}
+
+[data-theme="dark"] .application-modal-heading h2,
+[data-theme="dark"] .application-details strong {
+  color: #f1f5fb;
+}
+
+[data-theme="dark"] .application-modal form label {
+  color: #cbd5e1;
+}
+
+[data-theme="dark"] .application-details > div {
+  border-bottom-color: #35465e;
+}
+
+[data-theme="dark"] .application-modal-heading > button {
+  background: #26364d;
+  color: #dce5f1;
+}
+
+/* Calendar */
+
+[data-theme="dark"] .calendar-page-heading h1,
+[data-theme="dark"] .calendar-page h2,
+[data-theme="dark"] .calendar-page h3 {
+  color: #f1f5fb;
+}
+
+[data-theme="dark"] .calendar-page [class*="panel"],
+[data-theme="dark"] .calendar-page [class*="card"],
+[data-theme="dark"] .calendar-page [class*="calendar"],
+[data-theme="dark"] .calendar-page [class*="event"] {
+  border-color: #35465e;
+}
+
+[data-theme="dark"] .calendar-page button,
+[data-theme="dark"] .calendar-page select,
+[data-theme="dark"] .calendar-page input {
+  border-color: #35465e;
+}
+
+[data-theme="dark"] .calendar-page input,
+[data-theme="dark"] .calendar-page select {
+  background: #101c2d;
+  color: #e5edf8;
+}
+
+/* Analytics charts */
+
+[data-theme="dark"] .analytics-page h1,
+[data-theme="dark"] .analytics-page h2,
+[data-theme="dark"] .analytics-page h3 {
+  color: #f1f5fb;
+}
+
+[data-theme="dark"] .analytics-page .recharts-cartesian-axis-tick-value,
+[data-theme="dark"] .analytics-page .recharts-legend-item-text {
+  fill: #cbd5e1;
+  color: #cbd5e1 !important;
+}
+
+[data-theme="dark"] .analytics-page .recharts-cartesian-grid line {
+  stroke: #35465e;
+}
+
+[data-theme="dark"] .analytics-page .recharts-tooltip-wrapper .recharts-default-tooltip {
+  background: #172438 !important;
+  border-color: #35465e !important;
+  color: #f1f5fb !important;
+}
+
+/* Calendar, interview and analytics secondary panels */
+
+[data-theme="dark"] .interview-feature-title h2,
+[data-theme="dark"] .interview-reminder-panel h2 {
+  color: #f1f5fb;
+}
+
+[data-theme="dark"] .upcoming-interview-item {
+  background: #1d2c42;
+  border-color: #35465e;
+}
+
+[data-theme="dark"] .interview-reminder-panel {
+  background: linear-gradient(145deg, #1b2d48, #172438);
+}
+
+[data-theme="dark"] .reminder-calendar {
+  background: #253a58;
+  border-color: #45658f;
+}
+
+/* Settings theme and cards */
+
+[data-theme="dark"] .settings-theme-card {
+  background: #172438;
+  color: #e5eaf3;
+  border-color: #35465e;
+}
+
+/* Shared notes and selected items */
+
+[data-theme="dark"] .settings-note,
+[data-theme="dark"] .selected-applications-bar,
+[data-theme="dark"] .selected-interviews-bar {
+  background: #203149;
+  color: #cbd5e1;
+}
+
+/* Pagination */
+
+[data-theme="dark"] .pagination-controls button {
+  background: #172438;
+  border-color: #35465e;
+  color: #cbd5e1;
+}
+
+[data-theme="dark"] .pagination-controls button.current-page {
+  background: #3478f6;
+  color: #ffffff;
+}
+
+/* Smooth theme transition */
+
+.dashboard-layout,
+.dashboard-main,
+.dashboard-content,
+.dashboard-header,
+.dashboard-panel,
+.dashboard-stat-card,
+.applications-table-panel,
+.interview-table-panel,
+.settings-card {
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
 }

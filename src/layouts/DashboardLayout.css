@@ -719,3 +719,66 @@
     min-width: 32px;
   }
 }
+
+/* =========================================
+   APPLYTRACK - GLOBAL DASHBOARD DARK THEME
+========================================= */
+
+[data-theme="dark"] .dashboard-layout {
+  background: #0b1220;
+}
+
+[data-theme="dark"] .dashboard-main {
+  background: #0b1220;
+}
+
+[data-theme="dark"] .dashboard-content {
+  background: #0b1220;
+  color: #dce5f1;
+}
+
+/* Navbar */
+[data-theme="dark"] .dashboard-header {
+  background: #111d30;
+  border-bottom-color: #293950;
+}
+
+[data-theme="dark"] .menu-toggle,
+[data-theme="dark"] .notification-btn {
+  color: #cbd5e1;
+}
+
+[data-theme="dark"] .header-divider {
+  background: #35445a;
+}
+
+[data-theme="dark"] .profile-button:hover {
+  background: #26364d;
+}
+
+[data-theme="dark"] .profile-dropdown {
+  background: #172438;
+  border-color: #35465e;
+}
+
+[data-theme="dark"] .profile-dropdown-info strong {
+  color: #f1f5fb;
+}
+
+[data-theme="dark"] .profile-dropdown-info span {
+  color: #a5b2c5;
+}
+
+[data-theme="dark"] .profile-dropdown-divider {
+  background: #35465e;
+}
+
+[data-theme="dark"] .profile-logout-button:hover {
+  background: #46272b;
+}
+
+/* Sidebar stays navy in both themes */
+[data-theme="dark"] .dashboard-sidebar {
+  background: #081426;
+  border-right: 1px solid #25364d;
+}

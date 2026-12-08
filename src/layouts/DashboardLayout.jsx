@@ -173,13 +173,7 @@ function DashboardLayout({
           <button className="upgrade-btn">Explore Plans</button>
         </div>
 
-        {/* Sidebar Logout */}
-        <div className="sidebar-bottom">
-          <button className="sidebar-link logout-link" onClick={onLogout}>
-            <LogOut size={19} />
-            <span>Logout</span>
-          </button>
-        </div>
+        
       </aside>
 
       {/* Main Area */}
