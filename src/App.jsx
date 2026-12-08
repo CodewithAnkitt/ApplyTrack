@@ -1,5 +1,5 @@
-
-import { useState } from "react";
+import { supabase } from "./lib/supabaseClient";
+import { useState, useEffect } from "react";
 import {
   BriefcaseBusiness,
   Mail,
@@ -12,31 +12,99 @@ import {
   UserRound,
 } from "lucide-react";
 import "./App.css";
+import DashboardLayout from "./layouts/DashboardLayout";
+import Dashboard from "./pages/Dashboard";
 
 function App() {
   const [page, setPage] = useState("login");
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [rememberMe, setRememberMe] = useState(true);
+  const [message, setMessage] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [user, setUser] = useState(null);
 
-  function handleLogin(event) {
-    event.preventDefault();
-    alert("Login will be connected to Supabase soon.");
+  async function handleLogin(event) {
+  event.preventDefault();
+  setMessage("");
+  setLoading(true);
+
+  const email = event.target.email.value;
+  const password = event.target.password.value;
+
+  const { data, error } = await supabase.auth.signInWithPassword({
+    email,
+    password,
+  });
+
+  setLoading(false);
+
+  if (error) {
+    setMessage(error.message);
+    return;
   }
 
-  function handleRegister(event) {
-    event.preventDefault();
+  setUser(data.user);
+  setPage("Dashboard");
+}
+  async function handleRegister(event) {
+  event.preventDefault();
+  setMessage("");
 
-    const password = event.target.password.value;
-    const confirmPassword = event.target.confirmPassword.value;
+  const fullName = event.target.fullName.value;
+  const email = event.target.email.value;
+  const password = event.target.password.value;
+  const confirmPassword = event.target.confirmPassword.value;
 
-    if (password !== confirmPassword) {
-      alert("Passwords do not match.");
-      return;
-    }
-
-    alert("Registration will be connected to Supabase soon.");
+  if (password !== confirmPassword) {
+    setMessage("Passwords do not match.");
+    return;
   }
+
+  setLoading(true);
+
+  const { data, error } = await supabase.auth.signUp({
+    email,
+    password,
+    options: {
+      data: {
+        full_name: fullName,
+      },
+      emailRedirectTo: window.location.origin,
+    },
+  });
+
+  setLoading(false);
+
+  if (error) {
+    setMessage(error.message);
+    return;
+  }
+
+ if (data.session) {
+  setMessage("Account created successfully! You can now log in.");
+} else {
+  setMessage("Account created! Please verify your email, then log in.");
+}
+
+// Move to login page after successful registration
+setPage("login");
+}
+if (user) {
+  return (
+    <DashboardLayout
+      userName={
+        user.user_metadata?.full_name ||
+        user.email?.split("@")[0] ||
+        "User"
+      }
+      activePage={page}
+      onLogout={handleLogout}
+    >
+      <Dashboard />
+    </DashboardLayout>
+  );
+}
 
   return (
     <main className="login-page">
@@ -64,6 +132,7 @@ function App() {
                   <Mail size={21} />
                   <input
                     id="login-email"
+                    name="email"
                     type="email"
                     placeholder="Enter your email"
                     required
@@ -75,6 +144,7 @@ function App() {
                   <LockKeyhole size={21} />
                   <input
                     id="login-password"
+                    name="password"
                     type={showPassword ? "text" : "password"}
                     placeholder="Enter your password"
                     required
@@ -103,9 +173,12 @@ function App() {
                   <a href="#forgot-password">Forgot password?</a>
                 </div>
 
-                <button className="sign-in-button" type="submit">
-                  Sign in
-                </button>
+                <button
+                className="sign-in-button"
+                type="submit"
+                disabled={loading}>
+                  {loading ? "Please wait..." : "Sign in"}
+                  </button>
               </form>
 
               <div className="signup-prompt">
@@ -205,9 +278,13 @@ function App() {
                   </button>
                 </div>
 
-                <button className="sign-in-button register-button" type="submit">
-                  Create account
-                </button>
+               <button
+  className="sign-in-button register-button"
+  type="submit"
+  disabled={loading}
+>
+  {loading ? "Creating account..." : "Create account"}
+</button>
               </form>
 
               <div className="signup-prompt">
@@ -304,6 +381,17 @@ function App() {
       </aside>
     </main>
   );
+  async function handleLogout() {
+  const { error } = await supabase.auth.signOut();
+
+  if (error) {
+    setMessage(error.message);
+    return;
+  }
+
+  setUser(null);
+  setPage("login");
+ }
 }
 
 export default App;
