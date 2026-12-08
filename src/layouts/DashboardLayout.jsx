@@ -1,5 +1,5 @@
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   BriefcaseBusiness,
   LayoutDashboard,
@@ -9,11 +9,9 @@ import {
   Settings,
   LogOut,
   Menu,
-  Search,
   Bell,
   ChevronDown,
   X,
-  
 } from "lucide-react";
 
 import "./DashboardLayout.css";
@@ -27,14 +25,52 @@ function DashboardLayout({
 }) {
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [profileOpen, setProfileOpen] = useState(false);
+
+  const profileRef = useRef(null);
 
   const navigationItems = [
-  { name: "Dashboard", icon: LayoutDashboard },
-  { name: "My Applications", icon: ClipboardList },
-  { name: "Interviews", icon: CalendarDays },
-  { name: "Calendar", icon: CalendarDays },
-  { name: "Analytics", icon: ChartNoAxesColumnIncreasing },
-];
+    { name: "Dashboard", icon: LayoutDashboard },
+    { name: "My Applications", icon: ClipboardList },
+    { name: "Interviews", icon: CalendarDays },
+    { name: "Calendar", icon: CalendarDays },
+    { name: "Analytics", icon: ChartNoAxesColumnIncreasing },
+  ];
+
+  // Generate initials from the full user name
+  const initials = userName
+    .trim()
+    .split(/\s+/)
+    .map((part) => part.charAt(0))
+    .join("")
+    .slice(0, 2)
+    .toUpperCase();
+
+  // Close profile dropdown when clicking outside or pressing Escape
+  useEffect(() => {
+    function handleOutsideClick(event) {
+      if (
+        profileRef.current &&
+        !profileRef.current.contains(event.target)
+      ) {
+        setProfileOpen(false);
+      }
+    }
+
+    function handleEscape(event) {
+      if (event.key === "Escape") {
+        setProfileOpen(false);
+      }
+    }
+
+    document.addEventListener("mousedown", handleOutsideClick);
+    document.addEventListener("keydown", handleEscape);
+
+    return () => {
+      document.removeEventListener("mousedown", handleOutsideClick);
+      document.removeEventListener("keydown", handleEscape);
+    };
+  }, []);
 
   function handleMenuClick() {
     if (window.innerWidth <= 760) {
@@ -49,7 +85,10 @@ function DashboardLayout({
     setMobileOpen(false);
   }
 
-  const firstName = userName.split(" ")[0];
+  function handleProfileLogout() {
+    setProfileOpen(false);
+    onLogout?.();
+  }
 
   return (
     <div className="dashboard-layout">
@@ -70,23 +109,24 @@ function DashboardLayout({
       >
         {/* Logo */}
         <div className="sidebar-brand">
-  <div className="brand-icon">
-    <BriefcaseBusiness size={23} />
-  </div>
+          <div className="brand-icon">
+            <BriefcaseBusiness size={23} />
+          </div>
 
-  <div className="brand-text">
-    <span className="brand-name">ApplyTrack</span>
-    <small>Job Application Tracker</small>
-  </div>
+          <div className="brand-text">
+            <span className="brand-name">ApplyTrack</span>
+            <small>Job Application Tracker</small>
+          </div>
 
-  <button
-    className="mobile-close-btn"
-    onClick={() => setMobileOpen(false)}
-    aria-label="Close sidebar"
-  >
-    <X size={20} />
-  </button>
-</div>
+          <button
+            className="mobile-close-btn"
+            onClick={() => setMobileOpen(false)}
+            aria-label="Close sidebar"
+          >
+            <X size={20} />
+          </button>
+        </div>
+
         {/* Main Navigation */}
         <div className="sidebar-navigation">
           <p className="sidebar-section-title">MENU</p>
@@ -133,7 +173,7 @@ function DashboardLayout({
           <button className="upgrade-btn">Explore Plans</button>
         </div>
 
-        {/* Logout */}
+        {/* Sidebar Logout */}
         <div className="sidebar-bottom">
           <button className="sidebar-link logout-link" onClick={onLogout}>
             <LogOut size={19} />
@@ -156,20 +196,11 @@ function DashboardLayout({
             >
               <Menu size={22} />
             </button>
-
-            <div className="header-search">
-              <Search size={18} />
-              <input
-                type="text"
-                placeholder="Search anything..."
-                aria-label="Search"
-              />
-              <span className="search-shortcut">Ctrl K</span>
-            </div>
           </div>
 
           <div className="header-right">
 
+            {/* Notifications */}
             <button
               className="notification-btn"
               aria-label="Notifications"
@@ -180,18 +211,56 @@ function DashboardLayout({
 
             <div className="header-divider"></div>
 
-            <button className="profile-button">
-              <div className="profile-avatar">
-                {firstName.charAt(0).toUpperCase()}
-              </div>
+            {/* User Profile Dropdown */}
+            <div className="profile-dropdown-wrapper" ref={profileRef}>
+              <button
+                className="profile-button"
+                onClick={() =>
+                  setProfileOpen((previous) => !previous)
+                }
+                aria-label="Open user menu"
+                aria-expanded={profileOpen}
+                aria-haspopup="true"
+              >
+                <div className="profile-avatar">
+                  {initials || "U"}
+                </div>
 
-              <div className="profile-info">
-                <strong>{firstName}</strong>
-                <span>My Account</span>
-              </div>
+                <ChevronDown
+                  size={17}
+                  className={`profile-chevron ${
+                    profileOpen ? "rotated" : ""
+                  }`}
+                />
+              </button>
 
-              <ChevronDown size={16} />
-            </button>
+              {profileOpen && (
+                <div className="profile-dropdown">
+
+                  <div className="profile-dropdown-user">
+                    <div className="profile-dropdown-avatar">
+                      {initials || "U"}
+                    </div>
+
+                    <div className="profile-dropdown-info">
+                      <strong>{userName}</strong>
+                      <span>My Account</span>
+                    </div>
+                  </div>
+
+                  <div className="profile-dropdown-divider"></div>
+
+                  <button
+                    className="profile-logout-button"
+                    onClick={handleProfileLogout}
+                  >
+                    <LogOut size={17} />
+                    <span>Logout</span>
+                  </button>
+
+                </div>
+              )}
+            </div>
 
           </div>
         </header>
