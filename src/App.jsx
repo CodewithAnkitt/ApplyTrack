@@ -14,6 +14,11 @@ import {
 import "./App.css";
 import DashboardLayout from "./layouts/DashboardLayout";
 import Dashboard from "./pages/Dashboard";
+import Applications from "./pages/Applications";
+import Interviews from "./pages/Interviews";
+import Calendar from "./pages/Calendar";
+import Analytics from "./pages/Analytics";
+import Settings from "./pages/Settings";
 
 function App() {
   const [page, setPage] = useState("login");
@@ -90,8 +95,40 @@ function App() {
 // Move to login page after successful registration
 setPage("login");
 }
-if (user) {
-  return (
+function renderPage() {
+  switch (page) {
+    case "Dashboard":
+      return <Dashboard />;
+
+    case "My Applications":
+      return <Applications />;
+
+    case "Interviews":
+      return <Interviews />;
+
+    case "Calendar":
+      return <Calendar />;
+
+    case "Analytics":
+      return <Analytics />;
+
+    case "Settings":
+      return <Settings />;
+
+    case "Resources":
+      return (
+        <div className="dashboard-placeholder">
+          <h1>Resources</h1>
+          <p>Job search resources will be available here.</p>
+        </div>
+      );
+
+    default:
+      return <Dashboard />;
+  }
+}
+  if (user) {
+   return (
     <DashboardLayout
       userName={
         user.user_metadata?.full_name ||
@@ -99,9 +136,10 @@ if (user) {
         "User"
       }
       activePage={page}
+      onNavigate={setPage}
       onLogout={handleLogout}
     >
-      <Dashboard />
+      {renderPage()}
     </DashboardLayout>
   );
 }

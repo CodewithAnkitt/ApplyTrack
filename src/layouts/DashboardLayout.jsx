@@ -13,7 +13,7 @@ import {
   Bell,
   ChevronDown,
   X,
-  BookOpen
+  
 } from "lucide-react";
 
 import "./DashboardLayout.css";
