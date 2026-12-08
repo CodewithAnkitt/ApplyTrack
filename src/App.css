@@ -2047,3 +2047,991 @@
     font-size: 12px;
   }
 }
+
+/* =========================================
+   APPLYTRACK - INTERVIEWS PAGE
+========================================= */
+
+.interviews-page {
+  width: 100%;
+  max-width: 1600px;
+  margin: 0 auto;
+  color: #26364d;
+}
+
+/* Page Heading */
+
+.interviews-page-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  margin-bottom: 20px;
+}
+
+.interviews-page-heading h1 {
+  margin: 0 0 6px;
+  color: #17243a;
+  font-size: 29px;
+  font-weight: 750;
+}
+
+.interviews-page-heading p {
+  margin: 0;
+  color: #8491a3;
+  font-size: 14px;
+}
+
+.add-interview-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 13px 19px;
+  border: none;
+  border-radius: 8px;
+  background: #3478f6;
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.2s ease;
+}
+
+.add-interview-btn:hover {
+  background: #2365e4;
+}
+
+/* Summary Cards */
+
+.interview-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 16px;
+}
+
+.interview-summary-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  padding: 15px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+}
+
+.interview-blue {
+  background: #edf4ff;
+  border-color: #dce8ff;
+  color: #3478f6;
+}
+
+.interview-orange {
+  background: #fff7eb;
+  border-color: #f7ead4;
+  color: #e99a20;
+}
+
+.interview-green {
+  background: #eaf9f1;
+  border-color: #d7f3e4;
+  color: #20ad70;
+}
+
+.interview-red {
+  background: #fff0f1;
+  border-color: #f7dddd;
+  color: #e45e68;
+}
+
+.interview-summary-icon {
+  width: 43px;
+  height: 43px;
+  min-width: 43px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.8);
+}
+
+.interview-summary-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.interview-summary-info h3 {
+  margin: 0 0 5px;
+  color: #26364d;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.interview-summary-info strong {
+  display: block;
+  color: #17243a;
+  font-size: 30px;
+  line-height: 1;
+}
+
+.interview-summary-change {
+  color: #20ad70;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.interview-summary-change.negative {
+  color: #e45e68;
+}
+
+/* Upcoming Interviews and Reminder */
+
+.interview-feature-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(270px, 0.9fr);
+  gap: 14px;
+  margin-bottom: 16px;
+}
+
+.interview-upcoming-panel,
+.interview-reminder-panel {
+  min-width: 0;
+  padding: 15px;
+  border: 1px solid #e6ebf3;
+  border-radius: 11px;
+  background: #ffffff;
+  box-shadow: 0 3px 12px rgba(24, 43, 75, 0.025);
+}
+
+.interview-feature-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.interview-feature-title {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: #3478f6;
+}
+
+.interview-feature-title h2 {
+  margin: 0;
+  color: #26364d;
+  font-size: 17px;
+}
+
+.interview-view-all {
+  border: none;
+  background: transparent;
+  color: #3478f6;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.upcoming-interview-list {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.upcoming-interview-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  padding: 11px;
+  border: 1px solid #edf0f5;
+  border-radius: 9px;
+}
+
+.interview-company-avatar {
+  width: 38px;
+  height: 38px;
+  min-width: 38px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  background: #edf3ff;
+  color: #3478f6;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.interview-company-avatar.google {
+  background: #fff4e9;
+  color: #4285f4;
+}
+
+.interview-company-avatar.adobe {
+  background: #fff0f0;
+  color: #e34545;
+}
+
+.interview-company-avatar.microsoft {
+  background: #edf2ff;
+  color: #3978f6;
+}
+
+.interview-company-avatar.infosys {
+  background: #eaf3ff;
+  color: #1769aa;
+}
+
+.interview-company-avatar.tcs {
+  background: #fff0f0;
+  color: #d84949;
+}
+
+.interview-company-avatar.amazon {
+  background: #fff4e8;
+  color: #e58b22;
+}
+
+.upcoming-interview-company {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.upcoming-interview-company strong {
+  color: #26364d;
+  font-size: 13px;
+}
+
+.upcoming-interview-company span {
+  overflow: hidden;
+  color: #8491a3;
+  font-size: 11px;
+  text-overflow: ellipsis;
+}
+
+.interview-round-badge {
+  padding: 6px 11px;
+  border-radius: 20px;
+  background: #e3f8f2;
+  color: #15945b;
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.upcoming-interview-date {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 130px;
+}
+
+.upcoming-interview-date span {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: #52627a;
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.upcoming-interview-date svg {
+  color: #64748b;
+}
+
+.no-upcoming-interviews {
+  padding: 25px 10px;
+  color: #8491a3;
+  font-size: 13px;
+  text-align: center;
+}
+
+/* Reminder Panel */
+
+.interview-reminder-panel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+  background: linear-gradient(145deg, #edf4ff, #f8faff);
+  text-align: center;
+}
+
+.interview-reminder-illustration {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100px;
+  color: #3478f6;
+}
+
+.reminder-calendar {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 86px;
+  height: 76px;
+  margin-top: 12px;
+  border: 2px solid #b9d1ff;
+  border-radius: 12px;
+  background: #ffffff;
+  box-shadow: 0 7px 15px rgba(52, 120, 246, 0.12);
+}
+
+.reminder-calendar-top {
+  position: absolute;
+  top: -3px;
+  left: -2px;
+  width: 86px;
+  height: 18px;
+  border-radius: 9px 9px 0 0;
+  background: #3478f6;
+}
+
+.reminder-calendar > svg {
+  margin-top: 9px;
+  color: #3478f6;
+}
+
+.reminder-checks {
+  position: absolute;
+  right: -20px;
+  bottom: 5px;
+  display: flex;
+  gap: 3px;
+  padding: 5px;
+  border-radius: 20px;
+  background: #ffffff;
+  color: #20ad70;
+  box-shadow: 0 3px 10px rgba(30, 60, 100, 0.1);
+}
+
+.reminder-sparkle {
+  position: absolute;
+  top: 9px;
+  right: 24%;
+  color: #e7aa37;
+  font-size: 22px;
+}
+
+.interview-reminder-panel h2 {
+  margin: 8px 0 5px;
+  color: #17243a;
+  font-size: 19px;
+}
+
+.interview-reminder-panel p {
+  max-width: 300px;
+  margin: 0;
+  color: #718096;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+/* Interview Table Panel */
+
+.interview-table-panel {
+  min-width: 0;
+  padding: 15px;
+  border: 1px solid #e6ebf3;
+  border-radius: 11px;
+  background: #ffffff;
+  box-shadow: 0 3px 12px rgba(24, 43, 75, 0.025);
+}
+
+/* Toolbar */
+
+.interview-toolbar {
+  display: grid;
+  grid-template-columns: minmax(190px, 1.7fr) repeat(4, minmax(110px, 0.8fr));
+  gap: 11px;
+  margin-bottom: 16px;
+}
+
+.interview-toolbar select,
+.interview-search {
+  height: 42px;
+  min-width: 0;
+  padding: 0 11px;
+  border: 1px solid #e1e7f0;
+  border-radius: 7px;
+  background: #ffffff;
+  color: #34445c;
+  font-family: inherit;
+  font-size: 12px;
+  outline: none;
+}
+
+.interview-toolbar select {
+  cursor: pointer;
+}
+
+.interview-toolbar select:focus,
+.interview-search:focus-within {
+  border-color: #7da8ff;
+  box-shadow: 0 0 0 3px rgba(52, 120, 246, 0.08);
+}
+
+.interview-search {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: #8290a5;
+}
+
+.interview-search input {
+  width: 100%;
+  min-width: 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: #26364d;
+  font-family: inherit;
+  font-size: 12px;
+}
+
+.interview-search input::placeholder {
+  color: #9ba6b6;
+}
+
+/* Selected Interviews */
+
+.selected-interviews-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px;
+  margin-bottom: 12px;
+  border-radius: 7px;
+  background: #edf4ff;
+  color: #3478f6;
+  font-size: 12px;
+}
+
+.selected-interviews-bar button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  border: none;
+  background: transparent;
+  color: #e45e68;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* Interview Table */
+
+.interview-table-scroll {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.interview-management-table {
+  width: 100%;
+  min-width: 1050px;
+  border-collapse: collapse;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.interview-management-table thead {
+  background: #f2f5fa;
+}
+
+.interview-management-table th {
+  padding: 13px 10px;
+  color: #34445c;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.interview-management-table td {
+  padding: 10px;
+  border-bottom: 1px solid #e9edf3;
+  color: #34445c;
+  font-size: 12px;
+}
+
+.interview-management-table input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  accent-color: #3478f6;
+  cursor: pointer;
+}
+
+.interview-company-cell {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.interview-company-cell strong {
+  color: #26364d;
+  font-size: 12px;
+}
+
+/* Round Badges */
+
+.interview-round-table {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 10px;
+  border-radius: 20px;
+  background: #e7efff;
+  color: #2868e8;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.interview-round-table.technical {
+  background: #f0eaff;
+  color: #7551c7;
+}
+
+.interview-round-table.hr-round {
+  background: #e8f1ff;
+  color: #2868e8;
+}
+
+.interview-round-table.final-round {
+  background: #e3f8f2;
+  color: #15945b;
+}
+
+/* Interview Type */
+
+.interview-type-cell {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: #52627a;
+  font-size: 12px;
+}
+
+.interview-type-cell svg {
+  color: #64748b;
+}
+
+/* Date and Time */
+
+.interview-date-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.interview-date-cell span {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: #52627a;
+  font-size: 11px;
+}
+
+.interview-date-cell svg {
+  color: #718096;
+}
+
+/* Status */
+
+.interview-status {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 83px;
+  padding: 6px 10px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.interview-status.scheduled {
+  background: #e3edff;
+  color: #2868e8;
+}
+
+.interview-status.completed {
+  background: #ddf7e9;
+  color: #15945b;
+}
+
+.interview-status.cancelled {
+  background: #ffe5e7;
+  color: #d9414c;
+}
+
+.interview-status.rescheduled {
+  background: #fff2dc;
+  color: #c88720;
+}
+
+/* Row Actions */
+
+.interview-row-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.interview-row-actions button {
+  width: 32px;
+  height: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #e1e7f0;
+  border-radius: 7px;
+  background: #ffffff;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.interview-action-view,
+.interview-action-edit {
+  color: #3478f6;
+}
+
+.interview-action-delete {
+  color: #e45e68;
+}
+
+.interview-action-view:hover,
+.interview-action-edit:hover {
+  background: #edf4ff;
+  border-color: #bcd2ff;
+}
+
+.interview-action-delete:hover {
+  background: #fff0f0;
+  border-color: #ffc6ca;
+}
+
+/* Empty State */
+
+.interview-empty {
+  padding: 35px 15px !important;
+  color: #8491a3 !important;
+  text-align: center;
+}
+
+.interview-empty button {
+  display: block;
+  margin: 10px auto 0;
+  border: none;
+  background: transparent;
+  color: #3478f6;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* Pagination */
+
+.interview-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  padding: 17px 5px 3px;
+}
+
+.interview-pagination > span {
+  color: #718096;
+  font-size: 12px;
+}
+
+.interview-pagination-controls {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.interview-pagination-controls button {
+  min-width: 34px;
+  height: 34px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 0 9px;
+  border: 1px solid #e1e7f0;
+  border-radius: 7px;
+  background: #ffffff;
+  color: #52627a;
+  font-family: inherit;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.interview-pagination-controls button.current-page {
+  border-color: #3478f6;
+  background: #3478f6;
+  color: #ffffff;
+}
+
+.interview-pagination-controls button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* Modal */
+
+.interview-modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 300;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(15, 28, 48, 0.55);
+  backdrop-filter: blur(3px);
+}
+
+.interview-modal {
+  width: 100%;
+  max-width: 530px;
+  max-height: 90vh;
+  overflow-y: auto;
+  padding: 25px;
+  border-radius: 13px;
+  background: #ffffff;
+  box-shadow: 0 20px 60px rgba(10, 25, 50, 0.2);
+}
+
+.interview-modal-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 15px;
+  margin-bottom: 20px;
+}
+
+.interview-modal-heading h2 {
+  margin: 0 0 6px;
+  color: #17243a;
+  font-size: 20px;
+}
+
+.interview-modal-heading p {
+  margin: 0;
+  color: #8491a3;
+  font-size: 12px;
+}
+
+.interview-modal-heading > button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 33px;
+  height: 33px;
+  border: none;
+  border-radius: 7px;
+  background: #f3f5f8;
+  color: #64748b;
+  cursor: pointer;
+}
+
+.interview-modal form {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.interview-modal form label {
+  margin-top: 7px;
+  color: #34445c;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.interview-modal form input,
+.interview-modal form select {
+  width: 100%;
+  min-height: 42px;
+  padding: 10px 12px;
+  border: 1px solid #e1e7f0;
+  border-radius: 7px;
+  outline: none;
+  background: #ffffff;
+  color: #34445c;
+  font-family: inherit;
+  font-size: 12px;
+}
+
+.interview-modal form input:focus,
+.interview-modal form select:focus {
+  border-color: #7da8ff;
+}
+
+.interview-form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.interview-form-row > div {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  min-width: 0;
+}
+
+.interview-modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.interview-cancel-btn,
+.interview-submit-btn {
+  min-height: 40px;
+  padding: 0 17px;
+  border-radius: 7px;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.interview-cancel-btn {
+  border: 1px solid #e1e7f0;
+  background: #ffffff;
+  color: #64748b;
+}
+
+.interview-submit-btn {
+  border: none;
+  background: #3478f6;
+  color: #ffffff;
+}
+
+/* View Details */
+
+.interview-details {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.interview-details > div {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding-bottom: 11px;
+  border-bottom: 1px solid #edf0f5;
+}
+
+.interview-details span {
+  color: #8491a3;
+  font-size: 11px;
+}
+
+.interview-details strong {
+  color: #26364d;
+  font-size: 13px;
+}
+
+.interview-details .interview-submit-btn {
+  align-self: flex-end;
+  padding: 0 25px;
+  margin-top: 5px;
+}
+
+/* Responsive */
+
+@media (max-width: 1150px) {
+  .interview-summary-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .interview-feature-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .interview-toolbar {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 650px) {
+  .interviews-page-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .interview-summary-card {
+    flex-wrap: wrap;
+    padding: 12px;
+  }
+
+  .interview-summary-change {
+    width: 100%;
+    margin-left: 55px;
+  }
+
+  .interview-toolbar {
+    grid-template-columns: 1fr;
+  }
+
+  .upcoming-interview-item {
+    flex-wrap: wrap;
+  }
+
+  .upcoming-interview-date {
+    width: 100%;
+    padding-left: 50px;
+  }
+
+  .interview-pagination {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .interview-pagination-controls {
+    flex-wrap: wrap;
+  }
+
+  .interview-form-row {
+    grid-template-columns: 1fr;
+  }
+
+  .interview-modal {
+    padding: 18px;
+  }
+}
+
+@media (max-width: 380px) {
+  .interview-summary-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .interview-summary-card {
+    flex-wrap: nowrap;
+  }
+
+  .interview-summary-change {
+    width: auto;
+    margin-left: 0;
+  }
+}
