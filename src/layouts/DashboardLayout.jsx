@@ -16,9 +16,30 @@ import {
 
 import "./DashboardLayout.css";
 
+function getSafeAvatarUrl(rawUrl) {
+  const trimmed = rawUrl?.trim();
+  if (!trimmed) return "";
+
+  try {
+    const parsed = new URL(trimmed);
+    if (
+      parsed.protocol === "https:" ||
+      parsed.protocol === "http:" ||
+      parsed.protocol === "blob:"
+    ) {
+      return parsed.toString();
+    }
+    return "";
+  } catch {
+    return "";
+  }
+}
+
 function DashboardLayout({
   children,
   userName = "User",
+  userAvatar = "",
+  userEmail = "",
   onLogout,
   activePage = "Dashboard",
   onNavigate,
@@ -26,6 +47,10 @@ function DashboardLayout({
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
+  const [failedAvatarUrl, setFailedAvatarUrl] = useState("");
+
+  const safeAvatarUrl = getSafeAvatarUrl(userAvatar);
+  const showAvatarImage = Boolean(safeAvatarUrl) && failedAvatarUrl !== safeAvatarUrl;
 
   const profileRef = useRef(null);
 
@@ -217,7 +242,16 @@ function DashboardLayout({
                 aria-haspopup="true"
               >
                 <div className="profile-avatar">
-                  {initials || "U"}
+                  {showAvatarImage ? (
+                    <img
+                      src={safeAvatarUrl}
+                      alt={userName}
+                      referrerPolicy="no-referrer"
+                      onError={() => setFailedAvatarUrl(safeAvatarUrl)}
+                    />
+                  ) : (
+                    initials || "U"
+                  )}
                 </div>
 
                 <ChevronDown
@@ -233,12 +267,21 @@ function DashboardLayout({
 
                   <div className="profile-dropdown-user">
                     <div className="profile-dropdown-avatar">
-                      {initials || "U"}
+                      {showAvatarImage ? (
+                        <img
+                          src={safeAvatarUrl}
+                          alt={userName}
+                          referrerPolicy="no-referrer"
+                          onError={() => setFailedAvatarUrl(safeAvatarUrl)}
+                        />
+                      ) : (
+                        initials || "U"
+                      )}
                     </div>
 
                     <div className="profile-dropdown-info">
                       <strong>{userName}</strong>
-                      <span>My Account</span>
+                      <span>{userEmail || "My Account"}</span>
                     </div>
                   </div>
 

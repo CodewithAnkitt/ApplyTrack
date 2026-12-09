@@ -1,5 +1,5 @@
 import { supabase } from "./lib/supabaseClient";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import {
   BriefcaseBusiness,
   Mail,
@@ -27,7 +27,21 @@ import Settings from "./pages/Settings";
 const MIN_PASSWORD_LENGTH = 8;
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-function getRecoveryUrlInfo() {
+function isValidRedirectUrl(urlString) {
+  try {
+    const parsed = new URL(urlString);
+    if (parsed.origin !== window.location.origin) return false;
+    return (
+      parsed.protocol === "https:" ||
+      parsed.hostname === "localhost" ||
+      parsed.hostname === "127.0.0.1"
+    );
+  } catch {
+    return false;
+  }
+}
+
+function getAuthUrlInfo() {
   const currentUrl = new URL(window.location.href);
   const hashParams = new URLSearchParams(currentUrl.hash.replace(/^#/, ""));
   const searchParams = currentUrl.searchParams;
@@ -45,22 +59,135 @@ function getRecoveryUrlInfo() {
     hashParams.get("type") === "recovery" ||
     searchParams.get("type") === "recovery";
   const authCode = searchParams.get("code") || "";
+  const hasOAuthHash =
+    Boolean(hashParams.get("access_token")) && !hasRecoveryParam;
+  const hasGmailOAuthParam = searchParams.has("gmail_oauth");
 
-  let urlErrorMessage = "";
-  if (errorCode === "otp_expired") {
-    urlErrorMessage =
-      "This password reset link has expired. Please request a new reset link.";
-  } else if (errorCode || errorParam || errorDescription) {
-    urlErrorMessage =
-      "This password reset link is invalid or has expired. Please request a new reset link.";
+  let recoveryUrlError = "";
+  let oauthUrlError = "";
+
+  if (errorCode || errorParam || errorDescription) {
+    if (isResetRoute || hasRecoveryParam) {
+      recoveryUrlError =
+        errorCode === "otp_expired"
+          ? "This password reset link has expired. Please request a new reset link."
+          : "This password reset link is invalid or has expired. Please request a new reset link.";
+    } else {
+      const normalizedDesc = errorDescription.toLowerCase();
+      oauthUrlError =
+        errorParam === "access_denied" ||
+        normalizedDesc.includes("denied") ||
+        normalizedDesc.includes("cancel")
+          ? "Google sign-in was cancelled. You can try again or sign in with your email."
+          : "Google sign-in could not be completed. Please try again.";
+    }
   }
 
   return {
     isResetRoute,
     hasRecoveryParam,
     authCode,
-    urlErrorMessage,
+    hasOAuthHash,
+    hasGmailOAuthParam,
+    recoveryUrlError,
+    oauthUrlError,
   };
+}
+
+async function syncUserProfile(authUser) {
+  if (!authUser?.id) return null;
+
+  const metadata = authUser.user_metadata || {};
+  const oauthName = (metadata.full_name || metadata.name || "").trim();
+  const oauthEmail = (authUser.email || metadata.email || "").trim();
+  const oauthAvatar = (metadata.avatar_url || metadata.picture || "").trim();
+
+  const fallbackProfile = {
+    fullName: oauthName,
+    email: oauthEmail,
+    avatarUrl: oauthAvatar,
+  };
+
+  const { data: existingProfile, error } = await supabase
+    .from("profiles")
+    .select("id, full_name, email, avatar_url")
+    .eq("id", authUser.id)
+    .maybeSingle();
+
+  if (error) {
+    return fallbackProfile;
+  }
+
+  if (!existingProfile) {
+    const newProfile = {
+      id: authUser.id,
+      full_name: oauthName || null,
+      email: oauthEmail || null,
+      avatar_url: oauthAvatar || null,
+    };
+    const { error: upsertError } = await supabase
+      .from("profiles")
+      .upsert(newProfile, { onConflict: "id", ignoreDuplicates: true });
+
+    if (upsertError) {
+      return fallbackProfile;
+    }
+
+    return fallbackProfile;
+  }
+
+  const updates = {};
+  if (!existingProfile.full_name && oauthName) {
+    updates.full_name = oauthName;
+  }
+  if (!existingProfile.email && oauthEmail) {
+    updates.email = oauthEmail;
+  }
+  if (!existingProfile.avatar_url && oauthAvatar) {
+    updates.avatar_url = oauthAvatar;
+  }
+
+  if (Object.keys(updates).length > 0) {
+    updates.updated_at = new Date().toISOString();
+    await supabase
+      .from("profiles")
+      .update(updates)
+      .eq("id", authUser.id);
+  }
+
+  return {
+    fullName: existingProfile.full_name || oauthName,
+    email: existingProfile.email || oauthEmail,
+    avatarUrl: existingProfile.avatar_url || oauthAvatar,
+  };
+}
+
+function GoogleIcon() {
+  return (
+    <svg
+      width="20"
+      height="20"
+      viewBox="0 0 24 24"
+      aria-hidden="true"
+    >
+      <path
+        fill="#4285F4"
+        d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"
+      />
+      <path
+        fill="#34A853"
+        d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z"
+      />
+      <path
+        fill="#FBBC05"
+        d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"
+      />
+      <path
+        fill="#EA4335"
+        d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"
+      />
+    </svg>
+  );
 }
 
 function getSafeLoginError(error) {
@@ -84,10 +211,17 @@ function App() {
   const [rememberMe, setRememberMe] = useState(true);
   const [feedback, setFeedback] = useState({ type: "", text: "" });
   const [loading, setLoading] = useState(false);
+  const [oauthLoading, setOauthLoading] = useState(false);
   const [checkingSession, setCheckingSession] = useState(true);
   const [isRecoveryMode, setIsRecoveryMode] = useState(false);
   const [recoveryError, setRecoveryError] = useState("");
   const [user, setUser] = useState(null);
+  const [userProfile, setUserProfile] = useState({
+    fullName: "",
+    email: "",
+    avatarUrl: "",
+  });
+  const syncedUserIdRef = useRef(null);
 
   function setAuthMessage(type, text) {
     setFeedback({ type, text });
@@ -113,16 +247,32 @@ function App() {
   }
 
   useEffect(() => {
+    const cachedTheme = localStorage.getItem("applytrack-theme");
+    if (cachedTheme === "dark" || cachedTheme === "light") {
+      document.documentElement.setAttribute("data-theme", cachedTheme);
+    }
+  }, []);
+
+  useEffect(() => {
     let mounted = true;
-    const urlInfo = getRecoveryUrlInfo();
+    const urlInfo = getAuthUrlInfo();
 
     async function restoreSession() {
-      if (urlInfo.urlErrorMessage) {
+      if (urlInfo.recoveryUrlError) {
         if (!mounted) return;
         setIsRecoveryMode(true);
-        setRecoveryError(urlInfo.urlErrorMessage);
+        setRecoveryError(urlInfo.recoveryUrlError);
         setPage("reset-password");
         window.history.replaceState({}, document.title, "/reset-password");
+        setCheckingSession(false);
+        return;
+      }
+
+      if (urlInfo.oauthUrlError) {
+        if (!mounted) return;
+        setAuthMessage("error", urlInfo.oauthUrlError);
+        setPage("login");
+        window.history.replaceState({}, document.title, "/");
         setCheckingSession(false);
         return;
       }
@@ -132,19 +282,32 @@ function App() {
 
       let activeSession = data.session ?? null;
 
-      if (!activeSession && urlInfo.authCode && urlInfo.isResetRoute) {
+      if (!activeSession && urlInfo.authCode) {
         const { data: exchangeData, error: exchangeError } =
           await supabase.auth.exchangeCodeForSession(urlInfo.authCode);
 
         if (!mounted) return;
 
         if (exchangeError) {
-          setIsRecoveryMode(true);
-          setRecoveryError(
-            "This password reset link is invalid or has expired. Please request a new reset link."
-          );
-          setPage("reset-password");
-          window.history.replaceState({}, document.title, "/reset-password");
+          if (urlInfo.isResetRoute || urlInfo.hasRecoveryParam) {
+            setIsRecoveryMode(true);
+            setRecoveryError(
+              "This password reset link is invalid or has expired. Please request a new reset link."
+            );
+            setPage("reset-password");
+            window.history.replaceState(
+              {},
+              document.title,
+              "/reset-password"
+            );
+          } else {
+            setAuthMessage(
+              "error",
+              "Google sign-in could not be completed. Please try again."
+            );
+            setPage("login");
+            window.history.replaceState({}, document.title, "/");
+          }
           setCheckingSession(false);
           return;
         }
@@ -179,11 +342,16 @@ function App() {
 
         window.history.replaceState({}, document.title, "/reset-password");
       } else if (currentUser) {
+        if (urlInfo.authCode || urlInfo.hasOAuthHash) {
+          window.history.replaceState({}, document.title, "/");
+        }
         setPage((currentPage) =>
           currentPage === "login" ||
           currentPage === "register" ||
           currentPage === "forgot-password"
-            ? "Dashboard"
+            ? urlInfo.hasGmailOAuthParam
+              ? "My Applications"
+              : "Dashboard"
             : currentPage
         );
       }
@@ -213,6 +381,14 @@ function App() {
       }
 
       if (nextUser) {
+        if (
+          event === "SIGNED_IN" &&
+          (window.location.hash.includes("access_token") ||
+            window.location.search.includes("code="))
+        ) {
+          window.history.replaceState({}, document.title, "/");
+        }
+
         setPage((currentPage) => {
           if (currentPage === "reset-password") {
             return currentPage;
@@ -222,11 +398,17 @@ function App() {
             currentPage === "register" ||
             currentPage === "forgot-password"
           ) {
-            return "Dashboard";
+            return new URLSearchParams(window.location.search).has("gmail_oauth")
+              ? "My Applications"
+              : "Dashboard";
           }
           return currentPage;
         });
       } else if (event === "SIGNED_OUT") {
+        syncedUserIdRef.current = null;
+        setUserProfile({ fullName: "", email: "", avatarUrl: "" });
+        document.documentElement.setAttribute("data-theme", "light");
+        localStorage.removeItem("applytrack-theme");
         setIsRecoveryMode(false);
         setPage((currentPage) =>
           currentPage === "reset-password" ? currentPage : "login"
@@ -241,6 +423,37 @@ function App() {
       subscription.unsubscribe();
     };
   }, []);
+
+  useEffect(() => {
+    let active = true;
+
+    async function hydrateUserProfile() {
+      if (!user || isRecoveryMode) return;
+
+      const userTheme =
+        user.user_metadata?.theme ||
+        localStorage.getItem(`applytrack-theme-${user.id}`) ||
+        "light";
+      const normalizedTheme = userTheme === "dark" ? "dark" : "light";
+      document.documentElement.setAttribute("data-theme", normalizedTheme);
+      localStorage.setItem("applytrack-theme", normalizedTheme);
+      localStorage.setItem(`applytrack-theme-${user.id}`, normalizedTheme);
+
+      if (syncedUserIdRef.current === user.id) return;
+
+      syncedUserIdRef.current = user.id;
+      const synced = await syncUserProfile(user);
+      if (active && synced) {
+        setUserProfile(synced);
+      }
+    }
+
+    hydrateUserProfile();
+
+    return () => {
+      active = false;
+    };
+  }, [user, isRecoveryMode]);
 
   async function handleLogin(event) {
     event.preventDefault();
@@ -503,6 +716,33 @@ function App() {
     );
   }
 
+  async function handleGoogleAuth() {
+    clearAuthMessage();
+
+    const redirectUrl = `${window.location.origin}/`;
+    if (!isValidRedirectUrl(redirectUrl)) {
+      setAuthMessage("error", "Invalid OAuth redirect URL.");
+      return;
+    }
+
+    setOauthLoading(true);
+
+    const { error } = await supabase.auth.signInWithOAuth({
+      provider: "google",
+      options: {
+        redirectTo: redirectUrl,
+      },
+    });
+
+    if (error) {
+      setOauthLoading(false);
+      setAuthMessage(
+        "error",
+        "Unable to start Google sign-in right now. Please try again."
+      );
+    }
+  }
+
   async function handleLogout() {
     clearAuthMessage();
     const { error } = await supabase.auth.signOut();
@@ -512,6 +752,7 @@ function App() {
       return;
     }
 
+    syncedUserIdRef.current = null;
     setIsRecoveryMode(false);
     setUser(null);
     setPage("login");
@@ -525,7 +766,7 @@ function App() {
   function renderPage() {
     switch (page) {
       case "Dashboard":
-        return <Dashboard />;
+        return <Dashboard onNavigate={handleNavigate} />;
 
       case "My Applications":
         return <Applications />;
@@ -540,7 +781,16 @@ function App() {
         return <Analytics />;
 
       case "Settings":
-        return <Settings />;
+        return (
+          <Settings
+            onProfileUpdated={(updatedProfile) =>
+              setUserProfile((previous) => ({
+                ...previous,
+                ...updatedProfile,
+              }))
+            }
+          />
+        );
 
       case "Resources":
         return (
@@ -551,7 +801,7 @@ function App() {
         );
 
       default:
-        return <Dashboard />;
+        return <Dashboard onNavigate={handleNavigate} />;
     }
   }
 
@@ -589,13 +839,24 @@ function App() {
   }
 
   if (user && !isRecoveryMode && page !== "reset-password") {
+    const resolvedUserName =
+      userProfile.fullName ||
+      user.user_metadata?.full_name ||
+      user.user_metadata?.name ||
+      user.email?.split("@")[0] ||
+      "User";
+    const resolvedUserAvatar =
+      userProfile.avatarUrl ||
+      user.user_metadata?.avatar_url ||
+      user.user_metadata?.picture ||
+      "";
+    const resolvedUserEmail = userProfile.email || user.email || "";
+
     return (
       <DashboardLayout
-        userName={
-          user.user_metadata?.full_name ||
-          user.email?.split("@")[0] ||
-          "User"
-        }
+        userName={resolvedUserName}
+        userAvatar={resolvedUserAvatar}
+        userEmail={resolvedUserEmail}
         activePage={page}
         onNavigate={handleNavigate}
         onLogout={handleLogout}
@@ -696,11 +957,29 @@ function App() {
                 <button
                   className="sign-in-button"
                   type="submit"
-                  disabled={loading}
+                  disabled={loading || oauthLoading}
                 >
                   {loading ? "Please wait..." : "Sign in"}
                 </button>
               </form>
+
+              <div className="auth-divider">
+                <span>or</span>
+              </div>
+
+              <button
+                type="button"
+                className="google-auth-button"
+                onClick={handleGoogleAuth}
+                disabled={loading || oauthLoading}
+              >
+                <GoogleIcon />
+                <span>
+                  {oauthLoading
+                    ? "Connecting to Google..."
+                    : "Continue with Google"}
+                </span>
+              </button>
 
               {renderFeedbackMessage()}
 
@@ -813,11 +1092,29 @@ function App() {
                 <button
                   className="sign-in-button register-button"
                   type="submit"
-                  disabled={loading}
+                  disabled={loading || oauthLoading}
                 >
                   {loading ? "Creating account..." : "Create account"}
                 </button>
               </form>
+
+              <div className="auth-divider">
+                <span>or</span>
+              </div>
+
+              <button
+                type="button"
+                className="google-auth-button"
+                onClick={handleGoogleAuth}
+                disabled={loading || oauthLoading}
+              >
+                <GoogleIcon />
+                <span>
+                  {oauthLoading
+                    ? "Connecting to Google..."
+                    : "Continue with Google"}
+                </span>
+              </button>
 
               {renderFeedbackMessage()}
 
