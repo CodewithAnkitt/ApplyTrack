@@ -6,133 +6,120 @@ import {
   Award,
   XCircle,
   Search,
-  Plus,
-  Eye,
-  Pencil,
-  Trash2,
-  ChevronLeft,
-  ChevronRight,
   Clock3,
   CheckCircle2,
+  RefreshCw,
+  Layers3,
+  ChevronRight,
   X,
+  Mail,
+  Zap,
+  CircleHelp,
 } from "lucide-react";
-
+import CompanyLogo from "../components/CompanyLogo";
 const initialApplications = [
   {
     id: 1,
     company: "Google",
+    domain: "google.com",
     role: "Frontend Developer",
     status: "Interview",
     appliedOn: "2026-12-05",
     nextStep: "Interview: 15 Dec 2026",
+    updated: "2 hours ago",
+    source: "Gmail (AI)",
   },
   {
     id: 2,
     company: "Infosys",
+    domain: "infosys.com",
     role: "React Developer Intern",
     status: "Applied",
     appliedOn: "2026-12-03",
     nextStep: "Awaiting response",
+    updated: "5 hours ago",
+    source: "Gmail (AI)",
   },
   {
     id: 3,
     company: "TCS",
+    domain: "https://www.tcs.com/",
     role: "Web Developer",
     status: "Rejected",
     appliedOn: "2026-11-28",
     nextStep: "Application closed",
+    updated: "1 day ago",
+    source: "Gmail (AI)",
   },
   {
     id: 4,
     company: "Microsoft",
+    domain: "microsoft.com",
     role: "Software Engineer (Fresher)",
     status: "Applied",
     appliedOn: "2026-11-26",
     nextStep: "Awaiting response",
+    updated: "1 day ago",
+    source: "Gmail (AI)",
   },
   {
     id: 5,
     company: "Amazon",
+    domain: "amazon.jobs",
     role: "SDE Intern",
     status: "Offer",
     appliedOn: "2026-11-20",
     nextStep: "Offer received",
+    updated: "2 days ago",
+    source: "Gmail (AI)",
   },
   {
     id: 6,
     company: "Flipkart",
+    domain: "flipkart.com",
     role: "Frontend Developer",
     status: "Applied",
     appliedOn: "2026-11-18",
     nextStep: "Awaiting response",
+    updated: "2 days ago",
+    source: "Gmail (AI)",
   },
   {
     id: 7,
     company: "Adobe",
+    domain: "adobe.com",
     role: "UI Developer",
     status: "Interview",
     appliedOn: "2026-11-14",
     nextStep: "Interview: 20 Nov 2026",
+    updated: "3 days ago",
+    source: "Gmail (AI)",
   },
   {
     id: 8,
     company: "Zoho",
+    domain: "zoho.com",
     role: "React Developer",
     status: "Rejected",
     appliedOn: "2026-11-10",
     nextStep: "Application closed",
+    updated: "3 days ago",
+    source: "Gmail (AI)",
   },
 ];
 
+const statusOptions = ["All Status", "Applied", "Interview", "Offer", "Rejected"];
+
+
+
 function Applications() {
-  const [applications, setApplications] = useState(initialApplications);
+  const [applications] = useState(initialApplications);
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("All Status");
   const [companyFilter, setCompanyFilter] = useState("All Companies");
   const [sortOrder, setSortOrder] = useState("latest");
-  const [currentPage, setCurrentPage] = useState(1);
-  const [selectedIds, setSelectedIds] = useState([]);
-  const [modalMode, setModalMode] = useState(null);
+  const [activeTab, setActiveTab] = useState("All Applications");
   const [selectedApplication, setSelectedApplication] = useState(null);
-
-  const [form, setForm] = useState({
-    company: "",
-    role: "",
-    status: "Applied",
-    appliedOn: new Date().toISOString().slice(0, 10),
-    nextStep: "Awaiting response",
-  });
-
-  const itemsPerPage = 8;
-
-  const filteredApplications = useMemo(() => {
-    let result = [...applications];
-
-    if (search.trim()) {
-      const query = search.toLowerCase();
-
-      result = result.filter(
-        (item) =>
-          item.company.toLowerCase().includes(query) ||
-          item.role.toLowerCase().includes(query)
-      );
-    }
-
-    if (statusFilter !== "All Status") {
-      result = result.filter((item) => item.status === statusFilter);
-    }
-
-    if (companyFilter !== "All Companies") {
-      result = result.filter((item) => item.company === companyFilter);
-    }
-
-    result.sort((a, b) => {
-      const comparison = new Date(a.appliedOn) - new Date(b.appliedOn);
-      return sortOrder === "latest" ? -comparison : comparison;
-    });
-
-    return result;
-  }, [applications, search, statusFilter, companyFilter, sortOrder]);
 
   const totalApplications = applications.length;
   const interviewCount = applications.filter(
@@ -144,18 +131,43 @@ function Applications() {
   const rejectedCount = applications.filter(
     (item) => item.status === "Rejected"
   ).length;
-
-  const totalPages = Math.max(
-    1,
-    Math.ceil(filteredApplications.length / itemsPerPage)
-  );
-
-  const visibleApplications = filteredApplications.slice(
-    (currentPage - 1) * itemsPerPage,
-    currentPage * itemsPerPage
-  );
+  const appliedCount = applications.filter(
+    (item) => item.status === "Applied"
+  ).length;
 
   const companies = [...new Set(applications.map((item) => item.company))];
+
+  const filteredApplications = useMemo(() => {
+    let result = [...applications];
+
+    if (search.trim()) {
+      const query = search.toLowerCase();
+      result = result.filter(
+        (item) =>
+          item.company.toLowerCase().includes(query) ||
+          item.role.toLowerCase().includes(query)
+      );
+    }
+
+    const selectedStatus =
+      activeTab === "All Applications" ? statusFilter : activeTab;
+
+    if (selectedStatus !== "All Status") {
+      result = result.filter((item) => item.status === selectedStatus);
+    }
+
+    if (companyFilter !== "All Companies") {
+      result = result.filter((item) => item.company === companyFilter);
+    }
+
+    result.sort((a, b) => {
+      const comparison =
+        new Date(a.appliedOn) - new Date(b.appliedOn);
+      return sortOrder === "latest" ? -comparison : comparison;
+    });
+
+    return result;
+  }, [applications, search, statusFilter, companyFilter, sortOrder, activeTab]);
 
   function formatDate(date) {
     if (!date) return "—";
@@ -167,142 +179,6 @@ function Applications() {
     });
   }
 
-  function openAddModal() {
-    setForm({
-      company: "",
-      role: "",
-      status: "Applied",
-      appliedOn: new Date().toISOString().slice(0, 10),
-      nextStep: "Awaiting response",
-    });
-    setSelectedApplication(null);
-    setModalMode("add");
-  }
-
-  function openEditModal(application) {
-    setSelectedApplication(application);
-    setForm({
-      company: application.company,
-      role: application.role,
-      status: application.status,
-      appliedOn: application.appliedOn,
-      nextStep: application.nextStep,
-    });
-    setModalMode("edit");
-  }
-
-  function openViewModal(application) {
-    setSelectedApplication(application);
-    setModalMode("view");
-  }
-
-  function closeModal() {
-    setModalMode(null);
-    setSelectedApplication(null);
-  }
-
-  function handleFormChange(event) {
-    const { name, value } = event.target;
-
-    setForm((previous) => ({
-      ...previous,
-      [name]: value,
-    }));
-  }
-
-  function handleSubmit(event) {
-    event.preventDefault();
-
-    if (modalMode === "edit" && selectedApplication) {
-      setApplications((previous) =>
-        previous.map((item) =>
-          item.id === selectedApplication.id
-            ? { ...item, ...form }
-            : item
-        )
-      );
-    } else {
-      const newApplication = {
-        id: Date.now(),
-        ...form,
-      };
-
-      setApplications((previous) => [newApplication, ...previous]);
-      setCurrentPage(1);
-    }
-
-    closeModal();
-  }
-
-  function handleDelete(id) {
-    const confirmed = window.confirm(
-      "Are you sure you want to delete this application?"
-    );
-
-    if (!confirmed) return;
-
-    setApplications((previous) =>
-      previous.filter((item) => item.id !== id)
-    );
-
-    setSelectedIds((previous) =>
-      previous.filter((selectedId) => selectedId !== id)
-    );
-  }
-
-  function toggleSelect(id) {
-    setSelectedIds((previous) =>
-      previous.includes(id)
-        ? previous.filter((item) => item !== id)
-        : [...previous, id]
-    );
-  }
-
-  function toggleSelectAll() {
-    const visibleIds = visibleApplications.map((item) => item.id);
-    const allSelected = visibleIds.every((id) =>
-      selectedIds.includes(id)
-    );
-
-    if (allSelected) {
-      setSelectedIds((previous) =>
-        previous.filter((id) => !visibleIds.includes(id))
-      );
-    } else {
-      setSelectedIds((previous) =>
-        [...new Set([...previous, ...visibleIds])]
-      );
-    }
-  }
-
-  function handleSearchChange(value) {
-    setSearch(value);
-    setCurrentPage(1);
-  }
-
-  function handleStatusChange(value) {
-    setStatusFilter(value);
-    setCurrentPage(1);
-  }
-
-  function handleCompanyChange(value) {
-    setCompanyFilter(value);
-    setCurrentPage(1);
-  }
-
-  function handleSortChange(value) {
-    setSortOrder(value);
-    setCurrentPage(1);
-  }
-
-  function getStatusClass(status) {
-    return status.toLowerCase();
-  }
-
-  function getCompanyInitial(company) {
-    return company.charAt(0).toUpperCase();
-  }
-
   function getNextStepIcon(status) {
     if (status === "Interview") return CalendarDays;
     if (status === "Offer") return CheckCircle2;
@@ -310,25 +186,74 @@ function Applications() {
     return Clock3;
   }
 
-  return (
-    <div className="applications-page">
+  function changeTab(tab) {
+    setActiveTab(tab);
+    setStatusFilter("All Status");
+  }
 
-      {/* Page Heading */}
-      <section className="applications-page-heading">
+  return (
+    <div className="applications-page auto-applications-page">
+      <section className="auto-applications-heading">
         <div>
-          <h1>My Applications</h1>
+          <div className="auto-title-row">
+            <h1>My Applications</h1>
+            <span className="automatic-tracking-badge">
+              <Zap size={14} fill="currentColor" />
+              Automatic Tracking
+            </span>
+          </div>
           <p>
-            Track, manage and update all your job applications in one place.
+            Your job applications are detected and updated automatically
+            from your Gmail.
           </p>
         </div>
-
-        <button className="add-application-btn" onClick={openAddModal}>
-          <Plus size={18} />
-          Add Application
-        </button>
       </section>
 
-      {/* Summary Cards */}
+      {/* Gmail synchronization panel */}
+      <section className="gmail-sync-panel">
+        <div className="gmail-sync-brand">
+          <div className="gmail-icon">
+            <Mail size={25} />
+          </div>
+          <div>
+            <h3>Gmail Synchronization</h3>
+            <p>
+              Connect Gmail to automatically detect and update job applications.
+            </p>
+          </div>
+        </div>
+
+        <div className="gmail-sync-status">
+          <span className="sync-status-dot pending" />
+          Not connected
+        </div>
+
+        <div className="gmail-sync-divider" />
+
+        <div className="gmail-sync-info">
+          <div className="sync-info-icon">
+            <RefreshCw size={21} />
+          </div>
+          <div>
+            <span>Last Sync</span>
+            <strong>Not synced yet</strong>
+          </div>
+        </div>
+
+        <div className="gmail-sync-divider" />
+
+        <div className="gmail-sync-info">
+          <div className="sync-info-icon">
+            <Layers3 size={21} />
+          </div>
+          <div>
+            <span>Emails Processed</span>
+            <strong>0</strong>
+          </div>
+        </div>
+      </section>
+
+      {/* Summary cards */}
       <section className="application-summary-grid">
         <article className="application-summary-card summary-blue">
           <div className="summary-icon">
@@ -338,7 +263,6 @@ function Applications() {
             <h3>Total Applications</h3>
             <strong>{totalApplications}</strong>
           </div>
-          <span className="summary-change">↑ +20%</span>
         </article>
 
         <article className="application-summary-card summary-orange">
@@ -349,7 +273,6 @@ function Applications() {
             <h3>Interviews</h3>
             <strong>{interviewCount}</strong>
           </div>
-          <span className="summary-change">↑ +50%</span>
         </article>
 
         <article className="application-summary-card summary-green">
@@ -360,7 +283,6 @@ function Applications() {
             <h3>Offers</h3>
             <strong>{offerCount}</strong>
           </div>
-          <span className="summary-change">↑ +100%</span>
         </article>
 
         <article className="application-summary-card summary-red">
@@ -371,40 +293,62 @@ function Applications() {
             <h3>Rejected</h3>
             <strong>{rejectedCount}</strong>
           </div>
-          <span className="summary-change negative">↓ -33%</span>
         </article>
       </section>
 
-      {/* Applications Table Panel */}
-      <section className="applications-table-panel">
+      {/* Status tabs */}
+      <section className="auto-applications-panel">
+        <div className="application-status-tabs">
+          {[
+            { label: "All Applications", count: totalApplications, icon: BriefcaseBusiness },
+            { label: "Applied", count: appliedCount, icon: Clock3 },
+            { label: "Interview", count: interviewCount, icon: CalendarDays },
+            { label: "Offer", count: offerCount, icon: Award },
+            { label: "Rejected", count: rejectedCount, icon: XCircle },
+          ].map((tab) => {
+            const TabIcon = tab.icon;
 
-        {/* Filters */}
-        <div className="applications-toolbar">
+            return (
+              <button
+                key={tab.label}
+                className={activeTab === tab.label ? "active" : ""}
+                onClick={() => changeTab(tab.label)}
+              >
+                <TabIcon size={16} />
+                {tab.label} ({tab.count})
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Search and filters */}
+        <div className="auto-applications-toolbar">
           <div className="applications-search">
             <Search size={19} />
             <input
               type="search"
               placeholder="Search by company or job role..."
               value={search}
-              onChange={(event) => handleSearchChange(event.target.value)}
+              onChange={(event) => setSearch(event.target.value)}
             />
           </div>
 
           <select
             value={statusFilter}
-            onChange={(event) => handleStatusChange(event.target.value)}
+            onChange={(event) => {
+              setStatusFilter(event.target.value);
+              setActiveTab("All Applications");
+            }}
             aria-label="Filter by status"
           >
-            <option>All Status</option>
-            <option>Applied</option>
-            <option>Interview</option>
-            <option>Offer</option>
-            <option>Rejected</option>
+            {statusOptions.map((status) => (
+              <option key={status}>{status}</option>
+            ))}
           </select>
 
           <select
             value={companyFilter}
-            onChange={(event) => handleCompanyChange(event.target.value)}
+            onChange={(event) => setCompanyFilter(event.target.value)}
             aria-label="Filter by company"
           >
             <option>All Companies</option>
@@ -415,85 +359,58 @@ function Applications() {
 
           <select
             value={sortOrder}
-            onChange={(event) => handleSortChange(event.target.value)}
+            onChange={(event) => setSortOrder(event.target.value)}
             aria-label="Sort applications"
           >
             <option value="latest">Sort: Latest</option>
             <option value="oldest">Sort: Oldest</option>
           </select>
+
+          <span className="ai-detected-label">
+            <Zap size={14} />
+            AI Detected
+          </span>
         </div>
 
-        {selectedIds.length > 0 && (
-          <div className="selected-applications-bar">
-            <span>{selectedIds.length} applications selected</span>
-            <button
-              onClick={() => {
-                const confirmed = window.confirm(
-                  `Delete ${selectedIds.length} selected applications?`
-                );
-
-                if (confirmed) {
-                  setApplications((previous) =>
-                    previous.filter(
-                      (item) => !selectedIds.includes(item.id)
-                    )
-                  );
-                  setSelectedIds([]);
-                }
-              }}
-            >
-              <Trash2 size={15} /> Delete selected
-            </button>
-          </div>
-        )}
-
-        {/* Table */}
+        {/* Applications table */}
         <div className="applications-table-scroll">
-          <table className="management-table">
+          <table className="management-table auto-applications-table">
             <thead>
               <tr>
-                <th>
-                  <input
-                    type="checkbox"
-                    checked={
-                      visibleApplications.length > 0 &&
-                      visibleApplications.every((item) =>
-                        selectedIds.includes(item.id)
-                      )
-                    }
-                    onChange={toggleSelectAll}
-                    aria-label="Select all visible applications"
-                  />
-                </th>
                 <th>Company</th>
                 <th>Job Role</th>
                 <th>Status</th>
                 <th>Applied On</th>
                 <th>Next Step</th>
-                <th>Actions</th>
+                <th>Source</th>
+                <th>Updated</th>
+                <th />
               </tr>
             </thead>
 
             <tbody>
-              {visibleApplications.map((application) => {
+              {filteredApplications.map((application) => {
                 const NextIcon = getNextStepIcon(application.status);
 
                 return (
-                  <tr key={application.id}>
-                    <td>
-                      <input
-                        type="checkbox"
-                        checked={selectedIds.includes(application.id)}
-                        onChange={() => toggleSelect(application.id)}
-                        aria-label={`Select ${application.company}`}
-                      />
-                    </td>
-
+                  <tr
+                    key={application.id}
+                    className="auto-application-row"
+                    onClick={() => setSelectedApplication(application)}
+                    tabIndex={0}
+                    onKeyDown={(event) => {
+                      if (event.key === "Enter") {
+                        setSelectedApplication(application);
+                      }
+                    }}
+                  >
                     <td>
                       <div className="application-company-cell">
-                        <div className={`application-company-logo ${application.company.toLowerCase()}`}>
-                          {getCompanyInitial(application.company)}
-                        </div>
+                        <CompanyLogo
+  companyName={application.company}
+  companyId={application.company_id}
+  domain={application.domain}
+/>
                         <strong>{application.company}</strong>
                       </div>
                     </td>
@@ -502,7 +419,7 @@ function Applications() {
 
                     <td>
                       <span
-                        className={`application-status ${getStatusClass(application.status)}`}
+                        className={`application-status ${application.status.toLowerCase()}`}
                       >
                         {application.status}
                       </span>
@@ -518,39 +435,26 @@ function Applications() {
                     </td>
 
                     <td>
-                      <div className="application-row-actions">
-                        <button
-                          className="action-view"
-                          title="View application"
-                          onClick={() => openViewModal(application)}
-                        >
-                          <Eye size={16} />
-                        </button>
+                      <span className="application-source">
+                        <Mail size={15} />
+                        {application.source}
+                      </span>
+                    </td>
 
-                        <button
-                          className="action-edit"
-                          title="Edit application"
-                          onClick={() => openEditModal(application)}
-                        >
-                          <Pencil size={16} />
-                        </button>
+                    <td className="application-updated">
+                      {application.updated}
+                    </td>
 
-                        <button
-                          className="action-delete"
-                          title="Delete application"
-                          onClick={() => handleDelete(application.id)}
-                        >
-                          <Trash2 size={16} />
-                        </button>
-                      </div>
+                    <td>
+                      <ChevronRight size={19} className="application-row-arrow" />
                     </td>
                   </tr>
                 );
               })}
 
-              {visibleApplications.length === 0 && (
+              {filteredApplications.length === 0 && (
                 <tr>
-                  <td colSpan="7" className="applications-empty">
+                  <td colSpan="8" className="applications-empty">
                     No applications found. Try changing your search or filters.
                   </td>
                 </tr>
@@ -559,178 +463,83 @@ function Applications() {
           </table>
         </div>
 
-        {/* Pagination */}
-        <div className="applications-pagination">
+        <div className="auto-applications-footer">
           <span>
-            Showing{" "}
-            {filteredApplications.length === 0
-              ? 0
-              : (currentPage - 1) * itemsPerPage + 1}
-            –
-            {Math.min(currentPage * itemsPerPage, filteredApplications.length)}{" "}
-            of {filteredApplications.length} applications
+            Showing {filteredApplications.length} of {totalApplications} applications
           </span>
-
-          <div className="pagination-controls">
-            <button
-              disabled={currentPage === 1}
-              onClick={() => setCurrentPage((page) => page - 1)}
-            >
-              <ChevronLeft size={15} /> Previous
-            </button>
-
-            {Array.from({ length: totalPages }, (_, index) => index + 1).map(
-              (page) => (
-                <button
-                  key={page}
-                  className={currentPage === page ? "current-page" : ""}
-                  onClick={() => setCurrentPage(page)}
-                >
-                  {page}
-                </button>
-              )
-            )}
-
-            <button
-              disabled={currentPage === totalPages}
-              onClick={() => setCurrentPage((page) => page + 1)}
-            >
-              Next <ChevronRight size={15} />
-            </button>
-          </div>
+          <span>
+            <CircleHelp size={14} />
+            Applications are updated automatically when new emails are detected.
+          </span>
         </div>
       </section>
 
-      {/* Add / Edit / View Modal */}
-      {modalMode && (
-        <div className="application-modal-overlay" onClick={closeModal}>
+      {/* Application details */}
+      {selectedApplication && (
+        <div
+          className="application-modal-overlay"
+          onClick={() => setSelectedApplication(null)}
+        >
           <div
-            className="application-modal"
+            className="application-modal auto-application-details-modal"
             onClick={(event) => event.stopPropagation()}
           >
             <div className="application-modal-heading">
               <div>
-                <h2>
-                  {modalMode === "add"
-                    ? "Add New Application"
-                    : modalMode === "edit"
-                    ? "Edit Application"
-                    : "Application Details"}
-                </h2>
-                <p>
-                  {modalMode === "view"
-                    ? "Review your application information."
-                    : "Enter the details of your job application."}
-                </p>
+                <h2>Application Details</h2>
+                <p>Information detected from your email.</p>
               </div>
-
-              <button onClick={closeModal} aria-label="Close modal">
+              <button
+                onClick={() => setSelectedApplication(null)}
+                aria-label="Close details"
+              >
                 <X size={20} />
               </button>
             </div>
 
-            {modalMode === "view" ? (
-              <div className="application-details">
-                <div>
-                  <span>Company</span>
-                  <strong>{selectedApplication.company}</strong>
-                </div>
-                <div>
-                  <span>Job Role</span>
-                  <strong>{selectedApplication.role}</strong>
-                </div>
-                <div>
-                  <span>Status</span>
-                  <strong>{selectedApplication.status}</strong>
-                </div>
-                <div>
-                  <span>Applied On</span>
-                  <strong>{formatDate(selectedApplication.appliedOn)}</strong>
-                </div>
-                <div>
-                  <span>Next Step</span>
-                  <strong>{selectedApplication.nextStep}</strong>
-                </div>
-
-                <button className="application-submit-btn" onClick={closeModal}>
-                  Close
-                </button>
+            <div className="application-details-company">
+              
+  <CompanyLogo
+  companyName={selectedApplication.company}
+  companyId={selectedApplication.company_id}
+  domain={selectedApplication.domain}
+/>
+              <div>
+                <h3>{selectedApplication.company}</h3>
+                <p>{selectedApplication.role}</p>
               </div>
-            ) : (
-              <form onSubmit={handleSubmit}>
-                <label htmlFor="application-company">Company Name</label>
-                <input
-                  id="application-company"
-                  name="company"
-                  value={form.company}
-                  onChange={handleFormChange}
-                  placeholder="e.g. Google"
-                  required
-                />
+            </div>
 
-                <label htmlFor="application-role">Job Role</label>
-                <input
-                  id="application-role"
-                  name="role"
-                  value={form.role}
-                  onChange={handleFormChange}
-                  placeholder="e.g. Frontend Developer"
-                  required
-                />
+            <div className="application-details">
+              <div>
+                <span>Application Status</span>
+                <strong>{selectedApplication.status}</strong>
+              </div>
+              <div>
+                <span>Applied On</span>
+                <strong>{formatDate(selectedApplication.appliedOn)}</strong>
+              </div>
+              <div>
+                <span>Next Step</span>
+                <strong>{selectedApplication.nextStep}</strong>
+              </div>
+              <div>
+                <span>Detected Through</span>
+                <strong>{selectedApplication.source}</strong>
+              </div>
+              <div>
+                <span>Last Updated</span>
+                <strong>{selectedApplication.updated}</strong>
+              </div>
+            </div>
 
-                <div className="application-form-row">
-                  <div>
-                    <label htmlFor="application-status">Application Status</label>
-                    <select
-                      id="application-status"
-                      name="status"
-                      value={form.status}
-                      onChange={handleFormChange}
-                    >
-                      <option>Applied</option>
-                      <option>Interview</option>
-                      <option>Offer</option>
-                      <option>Rejected</option>
-                    </select>
-                  </div>
-
-                  <div>
-                    <label htmlFor="application-date">Applied Date</label>
-                    <input
-                      id="application-date"
-                      name="appliedOn"
-                      type="date"
-                      value={form.appliedOn}
-                      onChange={handleFormChange}
-                      required
-                    />
-                  </div>
-                </div>
-
-                <label htmlFor="application-next-step">Next Step</label>
-                <input
-                  id="application-next-step"
-                  name="nextStep"
-                  value={form.nextStep}
-                  onChange={handleFormChange}
-                  placeholder="e.g. Awaiting response"
-                />
-
-                <div className="application-modal-actions">
-                  <button
-                    type="button"
-                    className="application-cancel-btn"
-                    onClick={closeModal}
-                  >
-                    Cancel
-                  </button>
-
-                  <button type="submit" className="application-submit-btn">
-                    {modalMode === "add" ? "Add Application" : "Save Changes"}
-                  </button>
-                </div>
-              </form>
-            )}
+            <div className="application-ai-note">
+              <Zap size={17} />
+              <p>
+                ApplyTrack will update this application when it detects
+                relevant new emails.
+              </p>
+            </div>
           </div>
         </div>
       )}

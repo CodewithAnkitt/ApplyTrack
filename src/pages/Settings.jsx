@@ -4,7 +4,7 @@ import {
   User, Bell, ShieldCheck, Palette, Database, Trash2,
   Camera, Save, Lock, Download, Sun, Moon, Check,
   LoaderCircle, AlertCircle, BriefcaseBusiness, MapPin,
-  Mail, Eye, EyeOff, UploadCloud, ArrowRight
+  Mail, Eye, EyeOff
 } from "lucide-react";
 import { supabase } from "../lib/supabaseClient";
 
@@ -49,51 +49,57 @@ function Settings() {
   const [showPassword, setShowPassword] = useState(false);
 
   useEffect(() => {
-    loadSettings();
-  }, []);
+    let active = true;
 
-  async function loadSettings() {
-    setLoading(true);
+    async function loadSettings() {
+      const { data, error } = await supabase.auth.getUser();
 
-    const { data, error } = await supabase.auth.getUser();
+      if (!active) return;
 
-    if (error || !data.user) {
-      setMessage({
-        type: "error",
-        text: "Unable to load your account. Please log in again.",
+      if (error || !data.user) {
+        setMessage({
+          type: "error",
+          text: "Unable to load your account. Please log in again.",
+        });
+        setLoading(false);
+        return;
+      }
+
+      const currentUser = data.user;
+      const metadata = currentUser.user_metadata || {};
+
+      setUser(currentUser);
+      setProfile({
+        fullName: metadata.full_name || "",
+        email: currentUser.email || "",
+        location: metadata.location || "",
+        jobTitle: metadata.job_title || "",
       });
+      setAvatar(metadata.avatar_url || "");
+
+      const savedNotifications = localStorage.getItem(
+        `applytrack-notifications-${currentUser.id}`
+      );
+      if (savedNotifications) {
+        setNotifications(JSON.parse(savedNotifications));
+      }
+
+      const savedTheme = localStorage.getItem(
+        `applytrack-theme-${currentUser.id}`
+      ) || "light";
+
+      setTheme(savedTheme);
+      document.documentElement.setAttribute("data-theme", savedTheme);
+
       setLoading(false);
-      return;
     }
 
-    const currentUser = data.user;
-    const metadata = currentUser.user_metadata || {};
+    loadSettings();
 
-    setUser(currentUser);
-    setProfile({
-      fullName: metadata.full_name || "",
-      email: currentUser.email || "",
-      location: metadata.location || "",
-      jobTitle: metadata.job_title || "",
-    });
-    setAvatar(metadata.avatar_url || "");
-
-    const savedNotifications = localStorage.getItem(
-      `applytrack-notifications-${currentUser.id}`
-    );
-    if (savedNotifications) {
-      setNotifications(JSON.parse(savedNotifications));
-    }
-
-    const savedTheme = localStorage.getItem(
-      `applytrack-theme-${currentUser.id}`
-    ) || "light";
-
-    setTheme(savedTheme);
-    document.documentElement.setAttribute("data-theme", savedTheme);
-
-    setLoading(false);
-  }
+    return () => {
+      active = false;
+    };
+  }, []);
 
   function showMessage(type, text) {
     setMessage({ type, text });

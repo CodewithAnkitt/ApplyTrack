@@ -7,14 +7,10 @@ import {
   ChevronLeft,
   ChevronRight,
   Plus,
-  Search,
   Pencil,
   Eye,
   Trash2,
   X,
-  Clock3,
-  MapPin,
-  Video,
   Tag,
 } from "lucide-react";
 
@@ -115,7 +111,7 @@ function Calendar() {
   );
   const [view, setView] = useState("Month");
   const [selectedDate, setSelectedDate] = useState("2026-12-09");
-  const [search, setSearch] = useState("");
+  const [search] = useState("");
   const [typeFilter, setTypeFilter] = useState("All Types");
   const [modalMode, setModalMode] = useState(null);
   const [selectedEvent, setSelectedEvent] = useState(null);
@@ -152,10 +148,11 @@ function Calendar() {
   }, [events, search, typeFilter]);
 
   const upcomingEvents = useMemo(() => {
+    const now = new Date();
     const todayString = [
-      today.getFullYear(),
-      String(today.getMonth() + 1).padStart(2, "0"),
-      String(today.getDate()).padStart(2, "0"),
+      now.getFullYear(),
+      String(now.getMonth() + 1).padStart(2, "0"),
+      String(now.getDate()).padStart(2, "0"),
     ].join("-");
 
     return filteredEvents

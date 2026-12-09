@@ -166,9 +166,14 @@
   transition: background 0.2s, transform 0.2s;
 }
 
-.sign-in-button:hover {
+.sign-in-button:hover:not(:disabled) {
   background: #0e49c6;
   transform: translateY(-1px);
+}
+
+.sign-in-button:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
 }
 
 .signup-prompt {
@@ -702,10 +707,48 @@
   }
 }
 .auth-message {
-  margin-top: 16px;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-top: 18px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: 1px solid #d0e2ff;
+  background: #eef4ff;
   color: #1760d8;
   font-size: 14px;
   line-height: 1.5;
+}
+
+.auth-message svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.auth-message.error {
+  border-color: #f9d0d0;
+  background: #fff1f1;
+  color: #c93434;
+}
+
+.auth-message.success {
+  border-color: #bfead2;
+  background: #eaf9f0;
+  color: #16834a;
+}
+
+.auth-hint {
+  margin: -16px 0 22px;
+  color: #667085;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.auth-recovery-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 22px;
 }
 
 
@@ -1245,808 +1288,1197 @@
   }
 }
 
-/* =========================================
-   MY APPLICATIONS PAGE
-========================================= */
+/* =====================================================
+   APPLYTRACK - AUTOMATIC MY APPLICATIONS PAGE
+   Replace the old Applications CSS section with this.
+===================================================== */
 
-.applications-page {
+/* Main page */
+
+.auto-applications-page {
   width: 100%;
   max-width: 1600px;
   margin: 0 auto;
   color: #26364d;
+  font-family: inherit;
 }
 
-/* Page Heading */
+.auto-applications-page *,
+.auto-applications-page *::before,
+.auto-applications-page *::after {
+  box-sizing: border-box;
+}
 
-.applications-page-heading {
+/* =====================================================
+   1. PAGE HEADING
+===================================================== */
+
+.auto-applications-heading {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 18px;
-  margin-bottom: 25px;
+  gap: 20px;
+  margin-bottom: 22px;
 }
 
-.applications-page-heading h1 {
-  margin: 0 0 6px;
-  color: #17243a;
-  font-size: 25px;
-  font-weight: 750;
-}
-
-.applications-page-heading p {
-  margin: 0;
-  color: #8491a3;
-  font-size: 12px;
-}
-
-.add-application-btn {
+.auto-title-row {
   display: flex;
   align-items: center;
-  justify-content: center;
-  gap: 8px;
-  padding: 13px 19px;
-  border: none;
-  border-radius: 8px;
-  background: #3478f6;
-  color: #ffffff;
-  font-family: inherit;
-  font-size: 12px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: background 0.2s ease;
+  flex-wrap: wrap;
+  gap: 13px;
+}
+
+.auto-title-row h1 {
+  margin: 0;
+  color: #17243a;
+  font-size: 30px;
+  font-weight: 750;
+  line-height: 1.25;
+  letter-spacing: -0.8px;
+}
+
+.auto-applications-heading p {
+  margin: 8px 0 0;
+  color: #718096;
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+.automatic-tracking-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 13px;
+  border: 1px solid #c5f0d8;
+  border-radius: 30px;
+  background: #e5faed;
+  color: #12834b;
+  font-size: 13px;
+  font-weight: 700;
   white-space: nowrap;
 }
 
-.add-application-btn:hover {
-  background: #2365e4;
+/* =====================================================
+   2. GMAIL SYNCHRONIZATION PANEL
+===================================================== */
+
+.gmail-sync-panel {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  min-width: 0;
+  padding: 18px 20px;
+  margin-bottom: 20px;
+  border: 1px solid #cbdcff;
+  border-radius: 12px;
+  background: linear-gradient(110deg, #f8fbff 0%, #edf4ff 100%);
+  box-shadow: 0 3px 12px rgba(52, 120, 246, 0.045);
 }
 
-/* Summary Cards */
+.gmail-sync-brand {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  flex: 1;
+  min-width: 230px;
+}
 
-.application-summary-grid {
+.gmail-icon {
+  width: 50px;
+  height: 50px;
+  min-width: 50px;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  background: #ffffff;
+  color: #3478f6;
+  box-shadow: 0 2px 8px rgba(30, 60, 100, 0.06);
+}
+
+.gmail-sync-brand h3 {
+  margin: 0 0 5px;
+  color: #17243a;
+  font-size: 17px;
+  font-weight: 750;
+}
+
+.gmail-sync-brand p {
+  margin: 0;
+  color: #64748b;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.gmail-sync-status {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 9px 14px;
+  border-radius: 30px;
+  background: #fff5df;
+  color: #a36a12;
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.sync-status-dot {
+  width: 9px;
+  height: 9px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: #e6a23c;
+}
+
+.sync-status-dot.connected {
+  background: #16a34a;
+}
+
+.sync-status-dot.pending {
+  background: #e6a23c;
+}
+
+.gmail-sync-divider {
+  width: 1px;
+  height: 45px;
+  flex-shrink: 0;
+  background: #d6e2f5;
+}
+
+.gmail-sync-info {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-width: 145px;
+}
+
+.sync-info-icon {
+  width: 42px;
+  height: 42px;
+  min-width: 42px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #ffffff;
+  color: #3478f6;
+  box-shadow: 0 2px 8px rgba(30, 60, 100, 0.05);
+}
+
+.gmail-sync-info span,
+.gmail-sync-info strong {
+  display: block;
+}
+
+.gmail-sync-info span {
+  margin-bottom: 5px;
+  color: #64748b;
+  font-size: 13px;
+}
+
+.gmail-sync-info strong {
+  color: #26364d;
+  font-size: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* =====================================================
+   3. SUMMARY CARDS
+===================================================== */
+
+.auto-applications-page .application-summary-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 15px;
   margin-bottom: 20px;
 }
 
-.application-summary-card {
+.auto-applications-page .application-summary-card {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 14px;
   min-width: 0;
-  padding: 17px 14px;
+  min-height: 105px;
+  padding: 18px;
   border: 1px solid transparent;
-  border-radius: 10px;
+  border-radius: 12px;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
-.summary-blue {
-  background: #edf4ff;
+.auto-applications-page .application-summary-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 5px 15px rgba(30, 50, 80, 0.06);
+}
+
+.auto-applications-page .summary-blue {
   border-color: #dce8ff;
+  background: #edf4ff;
   color: #3478f6;
 }
 
-.summary-orange {
-  background: #fff8ed;
+.auto-applications-page .summary-orange {
   border-color: #f7ead4;
+  background: #fff8ed;
   color: #e99a20;
 }
 
-.summary-green {
-  background: #edfbf4;
+.auto-applications-page .summary-green {
   border-color: #d7f3e4;
+  background: #edfbf4;
   color: #20ad70;
 }
 
-.summary-red {
-  background: #fff2f2;
+.auto-applications-page .summary-red {
   border-color: #f7dddd;
+  background: #fff2f2;
   color: #e45e68;
 }
 
-.summary-icon {
-  width: 43px;
-  height: 43px;
-  min-width: 43px;
+.auto-applications-page .summary-icon {
+  width: 48px;
+  height: 48px;
+  min-width: 48px;
   display: flex;
   align-items: center;
   justify-content: center;
-  background: rgba(255, 255, 255, 0.75);
   border-radius: 50%;
+  background: rgba(255, 255, 255, 0.9);
 }
 
-.application-summary-card > div:nth-child(2) {
+.auto-applications-page .application-summary-card > div:nth-child(2) {
   flex: 1;
   min-width: 0;
 }
 
-.application-summary-card h3 {
-  color: #26364d;
-  font-size: 11px;
-  font-weight: 600;
-  margin: 0 0 5px;
+.auto-applications-page .application-summary-card h3 {
+  margin: 0 0 7px;
+  color: #34445c;
+  font-size: 14px;
+  font-weight: 650;
   white-space: nowrap;
 }
 
-.application-summary-card strong {
+.auto-applications-page .application-summary-card strong {
   display: block;
   color: #17243a;
-  font-size: 27px;
-  line-height: 1;
+  font-size: 31px;
+  font-weight: 750;
+  line-height: 1.1;
 }
 
-.summary-change {
-  color: #20ad70;
-  font-size: 11px;
+/* =====================================================
+   4. MAIN APPLICATIONS PANEL
+===================================================== */
+
+.auto-applications-panel {
+  width: 100%;
+  min-width: 0;
+  overflow: hidden;
+  padding: 0 17px 15px;
+  border: 1px solid #e6ebf3;
+  border-radius: 12px;
+  background: #ffffff;
+  box-shadow: 0 3px 14px rgba(24, 43, 75, 0.035);
+}
+
+/* =====================================================
+   5. APPLICATION STATUS TABS
+===================================================== */
+
+.application-status-tabs {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 62px;
+  overflow-x: auto;
+  border-bottom: 1px solid #edf0f5;
+  scrollbar-width: thin;
+  scrollbar-color: #cbd5e1 transparent;
+}
+
+.application-status-tabs button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-height: 41px;
+  padding: 0 16px;
+  flex-shrink: 0;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: #52627a;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 650;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.application-status-tabs button:hover {
+  background: #f1f5ff;
+  color: #2463eb;
+}
+
+.application-status-tabs button.active {
+  background: #3478f6;
+  color: #ffffff;
+  box-shadow: 0 3px 9px rgba(52, 120, 246, 0.2);
+}
+
+/* =====================================================
+   6. SEARCH AND FILTER TOOLBAR
+===================================================== */
+
+.auto-applications-toolbar {
+  display: grid;
+  grid-template-columns:
+    minmax(210px, 1.7fr)
+    repeat(3, minmax(130px, 0.85fr))
+    auto;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 0;
+}
+
+.auto-applications-toolbar .applications-search {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  height: 44px;
+  min-width: 0;
+  padding: 0 13px;
+  border: 1px solid #dfe5ed;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #8794a6;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.auto-applications-toolbar .applications-search:focus-within {
+  border-color: #3478f6;
+  box-shadow: 0 0 0 3px rgba(52, 120, 246, 0.09);
+}
+
+.auto-applications-toolbar .applications-search input {
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: #26364d;
+  font-family: inherit;
+  font-size: 14px;
+}
+
+.auto-applications-toolbar .applications-search input::placeholder {
+  color: #98a2b3;
+}
+
+.auto-applications-toolbar select {
+  width: 100%;
+  min-width: 0;
+  height: 44px;
+  padding: 0 12px;
+  border: 1px solid #dfe5ed;
+  border-radius: 8px;
+  outline: none;
+  background: #ffffff;
+  color: #43536a;
+  font-family: inherit;
+  font-size: 14px;
+  cursor: pointer;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.auto-applications-toolbar select:focus {
+  border-color: #3478f6;
+  box-shadow: 0 0 0 3px rgba(52, 120, 246, 0.09);
+}
+
+.ai-detected-label {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 10px 14px;
+  border-radius: 30px;
+  background: #f0edff;
+  color: #6741d9;
+  font-size: 13px;
   font-weight: 700;
   white-space: nowrap;
 }
 
-.summary-change.negative {
-  color: #e45e68;
-}
+/* =====================================================
+   7. APPLICATION TABLE
+===================================================== */
 
-/* Main Table Panel */
-
-.applications-table-panel {
-  padding: 15px;
-  background: #ffffff;
-  border: 1px solid #e6ebf3;
-  border-radius: 11px;
-  box-shadow: 0 3px 12px rgba(24, 43, 75, 0.025);
-}
-
-/* Toolbar */
-
-.applications-toolbar {
-  display: grid;
-  grid-template-columns: minmax(190px, 1.7fr) repeat(3, minmax(115px, 0.8fr));
-  gap: 12px;
-  margin-bottom: 20px;
-}
-
-.applications-toolbar select,
-.applications-search {
-  height: 43px;
-  min-width: 0;
-  padding: 0 12px;
-  border: 1px solid #e1e7f0;
-  border-radius: 7px;
-  background: #ffffff;
-  color: #34445c;
-  font-family: inherit;
-  font-size: 11px;
-  outline: none;
-}
-
-.applications-toolbar select:focus,
-.applications-search:focus-within {
-  border-color: #7da8ff;
-  box-shadow: 0 0 0 3px rgba(52, 120, 246, 0.08);
-}
-
-.applications-search {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  color: #8290a5;
-}
-
-.applications-search input {
-  width: 100%;
-  min-width: 0;
-  border: none;
-  outline: none;
-  background: transparent;
-  color: #26364d;
-  font-family: inherit;
-  font-size: 11px;
-}
-
-.applications-search input::placeholder {
-  color: #9ba6b6;
-}
-
-.applications-toolbar select {
-  cursor: pointer;
-}
-
-/* Selected Applications */
-
-.selected-applications-bar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 10px 12px;
-  margin-bottom: 13px;
-  border-radius: 7px;
-  background: #edf4ff;
-  color: #3478f6;
-  font-size: 11px;
-}
-
-.selected-applications-bar button {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  border: none;
-  background: transparent;
-  color: #e45e68;
-  font-size: 11px;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-/* Table */
-
-.applications-table-scroll {
+.auto-applications-page .applications-table-scroll {
   width: 100%;
   overflow-x: auto;
+  border-radius: 8px;
+  scrollbar-width: thin;
+  scrollbar-color: #cbd5e1 transparent;
 }
 
-.management-table {
+.auto-applications-page .auto-applications-table {
   width: 100%;
-  min-width: 850px;
+  min-width: 1120px;
   border-collapse: collapse;
   text-align: left;
   white-space: nowrap;
 }
 
-.management-table thead {
-  background: #f2f5fa;
+.auto-applications-page .auto-applications-table thead {
+  background: #f0f3fa;
 }
 
-.management-table th {
-  padding: 13px 10px;
+.auto-applications-page .auto-applications-table th {
+  height: 47px;
+  padding: 12px 13px;
   color: #34445c;
-  font-size: 11px;
-  font-weight: 700;
+  font-size: 14px;
+  font-weight: 750;
+  text-align: left;
 }
 
-.management-table td {
-  padding: 10px;
+.auto-applications-page .auto-applications-table td {
+  height: 59px;
+  padding: 10px 13px;
   border-bottom: 1px solid #e9edf3;
-  color: #34445c;
-  font-size: 11px;
+  color: #46556b;
+  font-size: 14px;
+  vertical-align: middle;
 }
 
-.management-table input[type="checkbox"] {
-  width: 16px;
-  height: 16px;
-  accent-color: #3478f6;
+.auto-applications-page .auto-applications-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+/* Clickable application rows */
+
+.auto-applications-page .auto-application-row {
   cursor: pointer;
+  transition: background 0.18s ease;
 }
 
-.application-company-cell {
+.auto-applications-page .auto-application-row:hover {
+  background: #f7faff;
+}
+
+.auto-applications-page .auto-application-row:focus-visible {
+  outline: 2px solid #3478f6;
+  outline-offset: -2px;
+}
+
+/* =====================================================
+   8. COMPANY LOGOS
+===================================================== */
+
+.auto-applications-page .application-company-cell {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
+  min-width: 145px;
 }
 
-.application-company-cell strong {
-  color: #26364d;
-  font-size: 11px;
+.auto-company-logo {
+  width: 38px;
+  height: 38px;
+  min-width: 38px;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border: 1px solid #edf0f5;
+  border-radius: 9px;
+  background: #ffffff;
 }
 
-.application-company-logo {
-  width: 29px;
-  height: 29px;
-  min-width: 29px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 7px;
-  background: #edf3ff;
+.auto-company-logo img {
+  display: block;
+  width: 27px;
+  height: 27px;
+  object-fit: contain;
+}
+
+.auto-company-logo span {
   color: #3478f6;
-  font-size: 12px;
-  font-weight: 700;
+  font-size: 17px;
+  font-weight: 750;
 }
 
-.application-company-logo.google {
-  background: #fff5e9;
-  color: #4285f4;
+.auto-applications-page .application-company-cell strong {
+  color: #26364d;
+  font-size: 14px;
+  font-weight: 750;
 }
 
-.application-company-logo.infosys {
-  background: #eaf3ff;
-  color: #1769aa;
-}
+/* =====================================================
+   9. APPLICATION STATUS BADGES
+===================================================== */
 
-.application-company-logo.tcs {
-  background: #fff0f0;
-  color: #d84949;
-}
-
-.application-company-logo.microsoft {
-  background: #edf2ff;
-  color: #3978f6;
-}
-
-.application-company-logo.amazon {
-  background: #fff4e8;
-  color: #e58b22;
-}
-
-.application-company-logo.flipkart {
-  background: #fff8e9;
-  color: #2874e8;
-}
-
-.application-company-logo.adobe {
-  background: #fff0f0;
-  color: #e34545;
-}
-
-.application-company-logo.zoho {
-  background: #f0efff;
-  color: #6854c7;
-}
-
-/* Status Badges */
-
-.application-status {
+.auto-applications-page .application-status {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 77px;
-  padding: 6px 10px;
+  min-width: 88px;
+  padding: 7px 12px;
   border-radius: 30px;
-  font-size: 10px;
-  font-weight: 600;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.3;
 }
 
-.application-status.applied {
+.auto-applications-page .application-status.applied {
   background: #e7efff;
   color: #2868e8;
 }
 
-.application-status.interview {
+.auto-applications-page .application-status.interview {
   background: #ddf7e9;
   color: #15945b;
 }
 
-.application-status.offer {
+.auto-applications-page .application-status.offer {
   background: #dff8e9;
   color: #16864f;
 }
 
-.application-status.rejected {
+.auto-applications-page .application-status.rejected {
   background: #ffe5e7;
   color: #d9414c;
 }
 
-/* Next Step */
+/* =====================================================
+   10. NEXT STEP
+===================================================== */
 
-.application-next-step {
+.auto-applications-page .application-next-step {
   display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #64748b;
+  font-size: 13px;
+}
+
+.auto-applications-page .application-next-step svg {
+  flex-shrink: 0;
+  color: #64748b;
+}
+
+/* =====================================================
+   11. SOURCE AND UPDATED INFORMATION
+===================================================== */
+
+.application-source {
+  display: inline-flex;
   align-items: center;
   gap: 7px;
-  color: #64748b;
-  font-size: 10px;
+  color: #52627a;
+  font-size: 13px;
+  font-weight: 550;
 }
 
-.application-next-step svg {
+.application-source svg {
   flex-shrink: 0;
-}
-
-/* Row Actions */
-
-.application-row-actions {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.application-row-actions button {
-  width: 31px;
-  height: 29px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border: 1px solid #e1e7f0;
-  border-radius: 7px;
-  background: #ffffff;
-  cursor: pointer;
-  transition: 0.2s ease;
-}
-
-.action-view,
-.action-edit {
   color: #3478f6;
 }
 
-.action-delete {
-  color: #e45e68;
+.auto-applications-page .application-updated {
+  color: #718096;
+  font-size: 13px;
 }
 
-.action-view:hover,
-.action-edit:hover {
-  background: #edf4ff;
-  border-color: #bcd2ff;
+/* Row arrow */
+
+.application-row-arrow {
+  color: #64748b;
+  transition: transform 0.2s ease, color 0.2s ease;
 }
 
-.action-delete:hover {
-  background: #fff0f0;
-  border-color: #ffc6ca;
+.auto-applications-page .auto-application-row:hover .application-row-arrow {
+  color: #3478f6;
+  transform: translateX(4px);
 }
 
-/* Empty State */
+/* =====================================================
+   12. EMPTY STATE
+===================================================== */
 
-.applications-empty {
-  padding: 40px 15px !important;
-  color: #8491a3 !important;
+.auto-applications-page .applications-empty {
+  padding: 45px 20px !important;
+  color: #718096 !important;
+  font-size: 15px !important;
   text-align: center;
 }
 
-/* Pagination */
+/* =====================================================
+   13. APPLICATIONS FOOTER
+===================================================== */
 
-.applications-pagination {
+.auto-applications-footer {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 15px;
-  padding: 17px 5px 3px;
-}
-
-.applications-pagination > span {
+  padding: 17px 2px 2px;
   color: #718096;
-  font-size: 11px;
+  font-size: 13px;
 }
 
-.pagination-controls {
-  display: flex;
+.auto-applications-footer span:last-child {
+  display: inline-flex;
   align-items: center;
   gap: 7px;
 }
 
-.pagination-controls button {
-  min-width: 34px;
-  height: 34px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 4px;
-  padding: 0 9px;
-  border: 1px solid #e1e7f0;
-  border-radius: 7px;
-  background: #ffffff;
-  color: #52627a;
-  font-family: inherit;
-  font-size: 11px;
-  cursor: pointer;
-}
+/* =====================================================
+   14. APPLICATION DETAILS MODAL
+===================================================== */
 
-.pagination-controls button.current-page {
-  border-color: #3478f6;
-  background: #3478f6;
-  color: #ffffff;
-}
-
-.pagination-controls button:disabled {
-  opacity: 0.45;
-  cursor: not-allowed;
-}
-
-/* Modal */
-
-.application-modal-overlay {
+.auto-applications-page .application-modal-overlay {
   position: fixed;
   inset: 0;
   z-index: 300;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 20px;
-  background: rgba(15, 28, 48, 0.55);
-  backdrop-filter: blur(3px);
+  padding: 22px;
+  background: rgba(15, 28, 48, 0.58);
+  backdrop-filter: blur(4px);
 }
 
-.application-modal {
+.auto-applications-page .application-modal {
   width: 100%;
-  max-width: 510px;
+  max-width: 540px;
   max-height: 90vh;
   overflow-y: auto;
-  padding: 25px;
-  border-radius: 13px;
+  padding: 27px;
+  border: 1px solid #e8edf5;
+  border-radius: 15px;
   background: #ffffff;
   box-shadow: 0 20px 60px rgba(10, 25, 50, 0.2);
 }
 
-.application-modal-heading {
+.auto-applications-page .application-modal-heading {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
   gap: 15px;
-  margin-bottom: 22px;
+  margin-bottom: 20px;
 }
 
-.application-modal-heading h2 {
-  margin: 0 0 6px;
+.auto-applications-page .application-modal-heading h2 {
+  margin: 0 0 7px;
   color: #17243a;
-  font-size: 19px;
+  font-size: 22px;
+  font-weight: 750;
 }
 
-.application-modal-heading p {
+.auto-applications-page .application-modal-heading p {
   margin: 0;
-  color: #8491a3;
-  font-size: 11px;
+  color: #718096;
+  font-size: 14px;
+  line-height: 1.5;
 }
 
-.application-modal-heading > button {
+.auto-applications-page .application-modal-heading > button {
+  width: 37px;
+  height: 37px;
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 32px;
-  height: 32px;
-  border: none;
-  border-radius: 7px;
+  flex-shrink: 0;
+  border: 0;
+  border-radius: 8px;
   background: #f3f5f8;
   color: #64748b;
   cursor: pointer;
+  transition: background 0.2s ease;
 }
 
-.application-modal form {
+.auto-applications-page .application-modal-heading > button:hover {
+  background: #e8edf5;
+}
+
+/* Company information in modal */
+
+.application-details-company {
   display: flex;
-  flex-direction: column;
-  gap: 9px;
-}
-
-.application-modal form label {
-  margin-top: 8px;
-  color: #34445c;
-  font-size: 11px;
-  font-weight: 600;
-}
-
-.application-modal form input,
-.application-modal form select {
-  width: 100%;
-  min-height: 42px;
-  padding: 10px 12px;
-  border: 1px solid #e1e7f0;
-  border-radius: 7px;
-  outline: none;
-  background: #ffffff;
-  color: #34445c;
-  font-family: inherit;
-  font-size: 12px;
-}
-
-.application-modal form input:focus,
-.application-modal form select:focus {
-  border-color: #7da8ff;
-}
-
-.application-form-row {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
-}
-
-.application-form-row > div {
-  display: flex;
-  flex-direction: column;
-  gap: 9px;
-  min-width: 0;
-}
-
-.application-modal-actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: 10px;
-  margin-top: 18px;
-}
-
-.application-cancel-btn,
-.application-submit-btn {
-  min-height: 39px;
-  padding: 0 16px;
-  border-radius: 7px;
-  font-family: inherit;
-  font-size: 11px;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.application-cancel-btn {
-  border: 1px solid #e1e7f0;
-  background: #ffffff;
-  color: #64748b;
-}
-
-.application-submit-btn {
-  border: none;
-  background: #3478f6;
-  color: #ffffff;
-}
-
-/* View Details */
-
-.application-details {
-  display: flex;
-  flex-direction: column;
-  gap: 15px;
-}
-
-.application-details > div {
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-  padding-bottom: 12px;
+  align-items: center;
+  gap: 14px;
+  padding: 17px 0;
+  margin-bottom: 17px;
   border-bottom: 1px solid #edf0f5;
 }
 
-.application-details span {
-  color: #8491a3;
-  font-size: 10px;
+.application-details-company .auto-company-logo {
+  width: 52px;
+  height: 52px;
+  min-width: 52px;
 }
 
-.application-details strong {
+.application-details-company .auto-company-logo img {
+  width: 35px;
+  height: 35px;
+}
+
+.application-details-company h3 {
+  margin: 0 0 6px;
   color: #26364d;
+  font-size: 18px;
+  font-weight: 750;
+}
+
+.application-details-company p {
+  margin: 0;
+  color: #718096;
+  font-size: 14px;
+}
+
+/* Detail fields */
+
+.auto-applications-page .application-details {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.auto-applications-page .application-details > div {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 13px 0;
+  border-bottom: 1px solid #edf0f5;
+}
+
+.auto-applications-page .application-details span {
+  color: #8491a3;
   font-size: 13px;
 }
 
-.application-details .application-submit-btn {
-  align-self: flex-end;
-  padding: 0 25px;
-  margin-top: 5px;
+.auto-applications-page .application-details strong {
+  color: #26364d;
+  font-size: 15px;
+  font-weight: 650;
 }
 
-/* Responsive */
+/* AI information note */
 
-@media (max-width: 1100px) {
-  .application-summary-grid {
+.application-ai-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  padding: 15px;
+  margin-top: 19px;
+  border: 1px solid #dce8ff;
+  border-radius: 10px;
+  background: #f0f5ff;
+  color: #3478f6;
+}
+
+.application-ai-note svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.application-ai-note p {
+  margin: 0;
+  color: #52627a;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+/* =====================================================
+   15. RESPONSIVE - TABLET
+===================================================== */
+
+@media (max-width: 1200px) {
+  .gmail-sync-panel {
+    flex-wrap: wrap;
+  }
+
+  .gmail-sync-brand {
+    flex-basis: 100%;
+  }
+
+  .auto-applications-toolbar {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .applications-toolbar {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  .auto-applications-toolbar .applications-search {
+    grid-column: span 2;
+  }
+
+  .auto-applications-page .application-summary-card {
+    padding: 15px;
   }
 }
+
+@media (max-width: 900px) {
+  .auto-applications-page .application-summary-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .gmail-sync-panel {
+    gap: 15px;
+  }
+
+  .gmail-sync-divider {
+    display: none;
+  }
+
+  .gmail-sync-info {
+    flex: 1;
+  }
+
+  .application-status-tabs {
+    min-height: 58px;
+  }
+}
+
+/* =====================================================
+   16. RESPONSIVE - MOBILE
+===================================================== */
 
 @media (max-width: 650px) {
-  .applications-page-heading {
+  .auto-applications-heading {
     align-items: flex-start;
     flex-direction: column;
+    margin-bottom: 18px;
   }
 
-  .application-summary-card {
-    flex-wrap: wrap;
+  .auto-title-row {
+    gap: 9px;
+  }
+
+  .auto-title-row h1 {
+    font-size: 25px;
+  }
+
+  .auto-applications-heading p {
+    font-size: 14px;
+  }
+
+  .automatic-tracking-badge {
+    padding: 7px 10px;
+    font-size: 12px;
+  }
+
+  .gmail-sync-panel {
+    align-items: flex-start;
+    padding: 15px;
+  }
+
+  .gmail-sync-brand {
+    min-width: 100%;
+  }
+
+  .gmail-sync-brand h3 {
+    font-size: 16px;
+  }
+
+  .gmail-sync-brand p {
+    font-size: 13px;
+  }
+
+  .gmail-sync-status {
+    padding: 8px 11px;
+    font-size: 12px;
+  }
+
+  .gmail-sync-info {
+    min-width: 0;
+    flex: 1;
+  }
+
+  .gmail-sync-info span {
+    font-size: 12px;
+  }
+
+  .gmail-sync-info strong {
+    font-size: 13px;
+  }
+
+  .auto-applications-page .application-summary-grid {
+    gap: 10px;
+  }
+
+  .auto-applications-page .application-summary-card {
+    min-height: 90px;
+    gap: 10px;
     padding: 12px;
   }
 
-  .summary-change {
-    width: 100%;
-    margin-left: 54px;
+  .auto-applications-page .summary-icon {
+    width: 39px;
+    height: 39px;
+    min-width: 39px;
   }
 
-  .applications-toolbar {
-    grid-template-columns: 1fr;
+  .auto-applications-page .application-summary-card h3 {
+    font-size: 12px;
+    white-space: normal;
   }
 
-  .applications-pagination {
+  .auto-applications-page .application-summary-card strong {
+    font-size: 26px;
+  }
+
+  .auto-applications-panel {
+    padding: 0 12px 13px;
+  }
+
+  .application-status-tabs {
+    margin-right: -12px;
+    padding-right: 12px;
+  }
+
+  .application-status-tabs button {
+    min-height: 39px;
+    padding: 0 12px;
+    font-size: 13px;
+  }
+
+  .auto-applications-toolbar {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
+  }
+
+  .auto-applications-toolbar .applications-search {
+    grid-column: span 2;
+  }
+
+  .auto-applications-toolbar select {
+    height: 43px;
+    font-size: 13px;
+  }
+
+  .auto-applications-toolbar .applications-search input {
+    font-size: 13px;
+  }
+
+  .ai-detected-label {
+    justify-self: start;
+    font-size: 12px;
+  }
+
+  .auto-applications-footer {
+    align-items: flex-start;
+    flex-direction: column;
+    font-size: 12px;
+  }
+
+  .auto-applications-page .application-modal {
+    padding: 21px;
+  }
+
+  .auto-applications-page .application-modal-heading h2 {
+    font-size: 20px;
+  }
+
+  .auto-applications-page .application-details strong {
+    font-size: 14px;
+  }
+}
+
+/* =====================================================
+   17. RESPONSIVE - SMALL MOBILE
+===================================================== */
+
+@media (max-width: 400px) {
+  .auto-title-row {
     align-items: flex-start;
     flex-direction: column;
   }
 
-  .pagination-controls {
-    flex-wrap: wrap;
+  .auto-title-row h1 {
+    font-size: 23px;
   }
 
-  .application-form-row {
-    grid-template-columns: 1fr;
-  }
-}
-
-@media (max-width: 380px) {
-  .application-summary-grid {
-    grid-template-columns: 1fr;
+  .auto-applications-page .application-summary-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .application-summary-card {
-    flex-wrap: nowrap;
+  .auto-applications-page .application-summary-card {
+    align-items: center;
+    gap: 8px;
+    padding: 10px;
   }
 
-  .summary-change {
-    width: auto;
-    margin-left: 0;
+  .auto-applications-page .summary-icon {
+    width: 34px;
+    height: 34px;
+    min-width: 34px;
   }
 
-  .application-modal {
-    padding: 18px;
-  }
-}
-
-/* =========================================
-   APPLICATIONS PAGE - FONT SIZE IMPROVEMENT
-========================================= */
-
-/* Page heading */
-.applications-page-heading h1 {
-  font-size: 29px;
-}
-
-.applications-page-heading p {
-  font-size: 14px;
-}
-
-.add-application-btn {
-  font-size: 14px;
-}
-
-/* Summary cards */
-.application-summary-card h3 {
-  font-size: 13px;
-}
-
-.application-summary-card strong {
-  font-size: 30px;
-}
-
-.summary-change {
-  font-size: 12px;
-}
-
-/* Search and filters */
-.applications-toolbar select,
-.applications-search input {
-  font-size: 13px;
-}
-
-/* Table headings */
-.management-table th {
-  font-size: 13px;
-  padding: 15px 12px;
-}
-
-/* Table content */
-.management-table td {
-  font-size: 13px;
-  padding: 13px 12px;
-}
-
-.application-company-cell strong {
-  font-size: 13px;
-}
-
-/* Status labels */
-.application-status {
-  font-size: 11px;
-  padding: 7px 11px;
-}
-
-/* Next step */
-.application-next-step {
-  font-size: 12px;
-}
-
-/* Action buttons */
-.application-row-actions button {
-  width: 34px;
-  height: 33px;
-}
-
-/* Pagination */
-.applications-pagination > span {
-  font-size: 13px;
-}
-
-.pagination-controls button {
-  font-size: 12px;
-}
-
-/* Mobile adjustment */
-@media (max-width: 650px) {
-  .applications-page-heading h1 {
-    font-size: 24px;
+  .auto-applications-page .application-summary-card h3 {
+    font-size: 11px;
   }
 
-  .management-table th,
-  .management-table td {
+  .auto-applications-page .application-summary-card strong {
+    font-size: 23px;
+  }
+
+  .gmail-sync-brand {
+    align-items: flex-start;
+  }
+
+  .gmail-icon {
+    width: 42px;
+    height: 42px;
+    min-width: 42px;
+  }
+
+  .gmail-sync-info {
+    gap: 7px;
+  }
+
+  .sync-info-icon {
+    width: 32px;
+    height: 32px;
+    min-width: 32px;
+  }
+
+  .gmail-sync-info strong {
     font-size: 12px;
   }
+
+  .auto-applications-toolbar {
+    grid-template-columns: 1fr;
+  }
+
+  .auto-applications-toolbar .applications-search {
+    grid-column: auto;
+  }
+
+  .auto-applications-toolbar select {
+    width: 100%;
+  }
 }
+
+/* =====================================================
+   18. DARK MODE
+===================================================== */
+
+[data-theme="dark"] .auto-applications-page {
+  color: #e5eaf3;
+}
+
+[data-theme="dark"] .auto-title-row h1,
+[data-theme="dark"] .gmail-sync-brand h3,
+[data-theme="dark"] .gmail-sync-info strong,
+[data-theme="dark"] .auto-applications-page .application-company-cell strong,
+[data-theme="dark"] .application-details-company h3,
+[data-theme="dark"] .auto-applications-page .application-details strong {
+  color: #e5eaf3;
+}
+
+[data-theme="dark"] .auto-applications-heading p,
+[data-theme="dark"] .gmail-sync-brand p,
+[data-theme="dark"] .gmail-sync-info span {
+  color: #aab8ca;
+}
+
+[data-theme="dark"] .gmail-sync-panel {
+  border-color: #34445e;
+  background: linear-gradient(110deg, #1c2b43, #202f49);
+}
+
+[data-theme="dark"] .gmail-icon,
+[data-theme="dark"] .sync-info-icon,
+[data-theme="dark"] .auto-company-logo {
+  background: #ffffff;
+}
+
+[data-theme="dark"] .auto-applications-panel {
+  border-color: #34445e;
+  background: #1c293d;
+}
+
+[data-theme="dark"] .application-status-tabs {
+  border-color: #34445e;
+}
+
+[data-theme="dark"] .application-status-tabs button {
+  color: #c1ccdc;
+}
+
+[data-theme="dark"] .application-status-tabs button.active {
+  color: #ffffff;
+}
+
+[data-theme="dark"] .auto-applications-toolbar .applications-search,
+[data-theme="dark"] .auto-applications-toolbar select {
+  border-color: #40516b;
+  background: #26364d;
+  color: #e5eaf3;
+}
+
+[data-theme="dark"] .auto-applications-toolbar .applications-search input {
+  color: #e5eaf3;
+}
+
+[data-theme="dark"] .auto-applications-table thead {
+  background: #26364d;
+}
+
+[data-theme="dark"] .auto-applications-table thead th {
+  color: #e5eaf3;
+}
+
+[data-theme="dark"] .auto-applications-table tbody td {
+  border-color: #34445e;
+  color: #c1ccdc;
+}
+
+[data-theme="dark"] .auto-application-row:hover {
+  background: #26364d;
+}
+
+[data-theme="dark"] .application-source,
+[data-theme="dark"] .application-next-step,
+[data-theme="dark"] .application-updated {
+  color: #b7c4d6 !important;
+}
+
+[data-theme="dark"] .auto-applications-footer {
+  color: #aab8ca;
+}
+
+[data-theme="dark"] .auto-applications-page .application-modal {
+  border-color: #34445e;
+  background: #1c293d;
+}
+
+[data-theme="dark"] .auto-applications-page .application-modal-heading h2,
+[data-theme="dark"] .application-details-company h3 {
+  color: #e5eaf3;
+}
+
+[data-theme="dark"] .auto-applications-page .application-modal-heading p,
+[data-theme="dark"] .application-details-company p {
+  color: #aab8ca;
+}
+
+[data-theme="dark"] .application-details-company,
+[data-theme="dark"] .auto-applications-page .application-details > div {
+  border-color: #34445e;
+}
+
+[data-theme="dark"] .application-ai-note {
+  border-color: #34445e;
+  background: #263b5b;
+}
+
+[data-theme="dark"] .application-ai-note p {
+  color: #d5e1f7;
+}
+
+
 
 /* =========================================
    APPLYTRACK - INTERVIEWS PAGE

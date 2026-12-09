@@ -17,7 +17,7 @@ import {
   MapPin,
   Hourglass,
 } from "lucide-react";
-
+import CompanyLogo from "../components/CompanyLogo";
 const initialInterviews = [
   {
     id: 1,
@@ -409,9 +409,11 @@ function Interviews() {
             <div className="upcoming-interview-list">
               {upcomingInterviews.map((item) => (
                 <div className="upcoming-interview-item" key={item.id}>
-                  <div className={`interview-company-avatar ${item.company.toLowerCase()}`}>
-                    {item.company.charAt(0)}
-                  </div>
+                  <CompanyLogo
+                    companyName={item.company}
+                    companyId={item.company_id}
+                    size="small"
+                  />
 
                   <div className="upcoming-interview-company">
                     <strong>{item.company}</strong>
@@ -590,9 +592,11 @@ function Interviews() {
 
                   <td>
                     <div className="interview-company-cell">
-                      <div className={`interview-company-avatar ${item.company.toLowerCase()}`}>
-                        {item.company.charAt(0)}
-                      </div>
+                      <CompanyLogo
+                        companyName={item.company}
+                        companyId={item.company_id}
+                        size="small"
+                      />
                       <strong>{item.company}</strong>
                     </div>
                   </td>
