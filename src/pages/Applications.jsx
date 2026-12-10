@@ -45,7 +45,24 @@ const statusOptions = [
 ];
 
 const APPLICATION_SELECT =
-  "id, user_id, company, role, status, applied_on, job_url, location, job_type, next_step, notes, source, created_at, updated_at, company_id, companies(id, name, domain, logo_url, verification_status)";
+  "id, user_id, company, role, status, applied_on, job_url, location, job_type, next_step, notes, source, created_at, updated_at, company_id, sync_metadata, companies(id, name, domain, logo_url, verification_status)";
+
+const EMAIL_CATEGORIES = [
+  "Application confirmation",
+  "Application received",
+  "Shortlisted",
+  "Interview invitation",
+  "Interview rescheduled",
+  "Assessment invitation",
+  "Assessment completed",
+  "Offer received",
+  "Offer accepted",
+  "Offer rejected",
+  "Application rejected",
+  "Application withdrawn",
+  "Other job-related email",
+  "Not job-related",
+];
 
 const CONNECTED_EMAIL_SELECT =
   "id, provider, email_address, connection_status, sync_status, last_synced_at, last_error, has_more_pages, sync_stats, updated_at";
@@ -205,6 +222,23 @@ function getGmailOAuthFeedbackMessage(status, reason) {
         type: "error",
         text: "Google authorization could not be completed. Please try connecting Gmail again.",
       };
+    case "gmail_profile_failed":
+      return {
+        type: "error",
+        text: "Connected to Google, but could not read your Gmail profile. Ensure the Gmail API is enabled in Google Cloud Console.",
+      };
+    case "server_error":
+      return {
+        type: "error",
+        text: "Gmail callback hit a server error (token encryption or database save failed). Check GMAIL_TOKEN_ENCRYPTION_KEY (64 hex chars) and Edge Function logs.",
+      };
+    case "oauth_error":
+    case "missing_code":
+    case "missing_gmail_address":
+      return {
+        type: "error",
+        text: "Google did not complete the Gmail authorization response. Please try connecting Gmail again.",
+      };
     default:
       return {
         type: "error",
@@ -242,6 +276,19 @@ async function extractEdgeFunctionPayload(error, fallbackMessage) {
     }
   }
 
+  const rawMsg = typeof error.message === "string" ? error.message : "";
+  if (
+    error.name === "FunctionsFetchError" ||
+    /failed to send a request to the edge function/i.test(rawMsg)
+  ) {
+    return {
+      message:
+        "Could not reach the Gmail Edge Function from your browser. Check your internet/VPN/ad-blocker for *.supabase.co and ensure you are on http://localhost:5173.",
+      account: null,
+      code: "EDGE_FUNCTION_UNREACHABLE",
+    };
+  }
+
   return { message: fallbackMessage, account: null, code: null };
 }
 
@@ -270,6 +317,16 @@ function Applications() {
   const [companiesDirectory, setCompaniesDirectory] = useState([]);
   const [gmailAccount, setGmailAccount] = useState(null);
   const [gmailHistoryCount, setGmailHistoryCount] = useState(0);
+  const [emailDetections, setEmailDetections] = useState([]);
+  const [detectionsModalOpen, setDetectionsModalOpen] = useState(false);
+  const [editingDetectionId, setEditingDetectionId] = useState(null);
+  const [detectionForm, setDetectionForm] = useState({
+    email_category: "Other job-related email",
+    detected_company: "",
+    detected_role: "",
+    detected_status: "",
+  });
+  const [savingDetection, setSavingDetection] = useState(false);
   const [gmailError, setGmailError] = useState("");
   const [gmailActionLoading, setGmailActionLoading] = useState("");
   const [loading, setLoading] = useState(true);
@@ -364,16 +421,24 @@ function Applications() {
           .order("updated_at", { ascending: false }),
         supabase
           .from("email_sync_history")
-          .select("id", { count: "exact", head: true })
-          .eq("user_id", currentUserId),
+          .select(
+            "id, application_id, email_message_id, thread_id, sender_domain, email_subject, detected_company, detected_role, detected_status, email_category, processing_status, extracted_details, processed_at",
+            { count: "exact" }
+          )
+          .eq("user_id", currentUserId)
+          .order("processed_at", { ascending: false })
+          .limit(30),
       ]);
 
       if (!active) return;
 
       if (appsResult.error) {
         setApplications([]);
+        const msg = appsResult.error.message || "";
         setLoadError(
-          "Unable to load your applications right now. Please try again."
+          /failed to fetch|networkerror|load failed/i.test(msg)
+            ? "Unable to reach Supabase from your browser. Check your internet connection, VPN, or ad-blocker."
+            : `Unable to load your applications right now (${msg || "database error"}).`
         );
       } else {
         setApplications(appsResult.data || []);
@@ -397,6 +462,7 @@ function Applications() {
 
       if (!gmailHistoryResult.error && typeof gmailHistoryResult.count === "number") {
         setGmailHistoryCount(gmailHistoryResult.count);
+        setEmailDetections(gmailHistoryResult.data || []);
       } else {
         setGmailHistoryCount(0);
       }
@@ -697,9 +763,46 @@ function Applications() {
       };
 
       if (modalMode === "edit" && selectedApplication) {
+        const prevMeta =
+          selectedApplication.sync_metadata &&
+          typeof selectedApplication.sync_metadata === "object"
+            ? selectedApplication.sync_metadata
+            : {};
+        const prevEdited = Array.isArray(prevMeta.userEditedFields)
+          ? prevMeta.userEditedFields
+          : [];
+        const editedSet = new Set(prevEdited);
+        const trackableFields = [
+          "company",
+          "role",
+          "status",
+          "applied_on",
+          "next_step",
+          "job_type",
+          "location",
+          "job_url",
+          "notes",
+        ];
+        for (const fieldName of trackableFields) {
+          const prevVal = (selectedApplication[fieldName] || "").toString().trim();
+          const nextVal = (payload[fieldName] || "").toString().trim();
+          if (prevVal !== nextVal) {
+            editedSet.add(fieldName);
+          }
+        }
+
+        const updatedSyncMetadata = {
+          ...prevMeta,
+          userEditedFields: Array.from(editedSet),
+          lastUserCorrectedAt: new Date().toISOString(),
+        };
+
         const { data, error } = await supabase
           .from("applications")
-          .update(payload)
+          .update({
+            ...payload,
+            sync_metadata: updatedSyncMetadata,
+          })
           .eq("id", selectedApplication.id)
           .eq("user_id", userId)
           .select(APPLICATION_SELECT)
@@ -743,6 +846,66 @@ function Applications() {
       );
     } finally {
       setSaving(false);
+    }
+  }
+
+  function startEditDetection(item) {
+    setEditingDetectionId(item.id);
+    setDetectionForm({
+      email_category: item.email_category || "Other job-related email",
+      detected_company: item.detected_company || "",
+      detected_role: item.detected_role || "",
+      detected_status: item.detected_status || "",
+    });
+  }
+
+  async function handleSaveDetectionCorrection(event) {
+    event.preventDefault();
+    if (!userId || !editingDetectionId) return;
+
+    setSavingDetection(true);
+    try {
+      const nextStatus = detectionForm.detected_status.trim() || null;
+      const nextCompany = detectionForm.detected_company.trim() || null;
+      const nextRole = detectionForm.detected_role.trim() || null;
+      const nextCategory = detectionForm.email_category;
+
+      const { data, error } = await supabase
+        .from("email_sync_history")
+        .update({
+          email_category: nextCategory,
+          detected_company: nextCompany,
+          detected_role: nextRole,
+          detected_status: nextStatus,
+          processing_status:
+            nextCategory === "Not job-related" ? "Skipped" : "Processed",
+        })
+        .eq("id", editingDetectionId)
+        .eq("user_id", userId)
+        .select(
+          "id, application_id, email_message_id, thread_id, sender_domain, email_subject, detected_company, detected_role, detected_status, email_category, processing_status, extracted_details, processed_at"
+        )
+        .single();
+
+      if (error) throw error;
+
+      setEmailDetections((previous) =>
+        previous.map((row) => (row.id === data.id ? data : row))
+      );
+      setEditingDetectionId(null);
+      setFeedback({
+        type: "success",
+        text: "Saved email classification correction.",
+      });
+    } catch (error) {
+      setFeedback({
+        type: "error",
+        text:
+          error?.message ||
+          "Unable to save email classification correction.",
+      });
+    } finally {
+      setSavingDetection(false);
     }
   }
 
@@ -1169,7 +1332,18 @@ function Applications() {
           </div>
           <div>
             <span>Emails Processed</span>
-            <strong>{gmailHistoryCount}</strong>
+            <div className="gmail-detections-trigger-row">
+              <strong>{gmailHistoryCount}</strong>
+              {emailDetections.length > 0 && (
+                <button
+                  type="button"
+                  className="gmail-view-detections-btn"
+                  onClick={() => setDetectionsModalOpen(true)}
+                >
+                  View Detections
+                </button>
+              )}
+            </div>
           </div>
         </div>
 
@@ -1642,6 +1816,105 @@ function Applications() {
               </div>
             </div>
 
+            {selectedApplication.sync_metadata &&
+              (selectedApplication.sync_metadata.lastEmailCategory ||
+                selectedApplication.sync_metadata.recruiter ||
+                selectedApplication.sync_metadata.assessment ||
+                selectedApplication.sync_metadata.offerDetails ||
+                (Array.isArray(selectedApplication.sync_metadata.auditTrail) &&
+                  selectedApplication.sync_metadata.auditTrail.length > 0)) && (
+                <div className="application-intelligence-box">
+                  <div className="application-intelligence-header">
+                    <strong>Email Intelligence &amp; Audit Trail</strong>
+                    {selectedApplication.sync_metadata.lastEmailCategory && (
+                      <span className="intelligence-category-pill">
+                        {selectedApplication.sync_metadata.lastEmailCategory}
+                      </span>
+                    )}
+                  </div>
+
+                  {selectedApplication.sync_metadata.recruiter && (
+                    <p className="intelligence-line">
+                      <span>Recruiter:</span>{" "}
+                      {[
+                        selectedApplication.sync_metadata.recruiter.name,
+                        selectedApplication.sync_metadata.recruiter.email,
+                        selectedApplication.sync_metadata.recruiter.phone,
+                      ]
+                        .filter(Boolean)
+                        .join(" · ")}
+                    </p>
+                  )}
+
+                  {selectedApplication.sync_metadata.assessment && (
+                    <p className="intelligence-line">
+                      <span>Assessment:</span>{" "}
+                      {[
+                        selectedApplication.sync_metadata.assessment.platform ||
+                          "Online Assessment",
+                        selectedApplication.sync_metadata.assessment
+                          .durationMinutes
+                          ? `${selectedApplication.sync_metadata.assessment.durationMinutes} min`
+                          : null,
+                        selectedApplication.sync_metadata.assessment
+                          .deadlineDate
+                          ? `Due ${selectedApplication.sync_metadata.assessment.deadlineDate}`
+                          : null,
+                        selectedApplication.sync_metadata.assessment.completed
+                          ? "Completed"
+                          : null,
+                      ]
+                        .filter(Boolean)
+                        .join(" · ")}
+                    </p>
+                  )}
+
+                  {selectedApplication.sync_metadata.offerDetails?.summary && (
+                    <p className="intelligence-line">
+                      <span>Offer Details:</span>{" "}
+                      {selectedApplication.sync_metadata.offerDetails.summary}
+                    </p>
+                  )}
+
+                  {Array.isArray(
+                    selectedApplication.sync_metadata.importantInstructions
+                  ) &&
+                    selectedApplication.sync_metadata.importantInstructions
+                      .length > 0 && (
+                      <ul className="intelligence-instructions">
+                        {selectedApplication.sync_metadata.importantInstructions.map(
+                          (item, idx) => (
+                            <li key={idx}>{item}</li>
+                          )
+                        )}
+                      </ul>
+                    )}
+
+                  {Array.isArray(selectedApplication.sync_metadata.auditTrail) &&
+                    selectedApplication.sync_metadata.auditTrail.length > 0 && (
+                      <div className="intelligence-audit-list">
+                        <span>Recent Sync Updates:</span>
+                        {selectedApplication.sync_metadata.auditTrail
+                          .slice(0, 3)
+                          .map((entry, idx) => (
+                            <div key={idx} className="intelligence-audit-item">
+                              <strong>{entry.emailCategory}</strong>
+                              <span>
+                                {formatRelativeTime(entry.at)} ·{" "}
+                                {entry.changedFields?.length > 0
+                                  ? `Updated ${entry.changedFields.join(", ")}`
+                                  : "No fields overwritten"}
+                                {entry.skippedProtectedFields?.length > 0
+                                  ? ` (Protected: ${entry.skippedProtectedFields.join(", ")})`
+                                  : ""}
+                              </span>
+                            </div>
+                          ))}
+                      </div>
+                    )}
+                </div>
+              )}
+
             <div className="application-modal-actions">
               <button
                 type="button"
@@ -1669,7 +1942,9 @@ function Applications() {
                 onClick={() => openEditModal(selectedApplication)}
               >
                 <Pencil size={15} />
-                Edit
+                {selectedApplication.sync_metadata?.lastEmailCategory
+                  ? "Correct Detected Info"
+                  : "Edit"}
               </button>
             </div>
           </div>
@@ -1843,6 +2118,157 @@ function Applications() {
                 </button>
               </div>
             </form>
+          </div>
+        </div>
+      )}
+
+      {detectionsModalOpen && (
+        <div
+          className="application-modal-overlay"
+          onClick={() => {
+            setDetectionsModalOpen(false);
+            setEditingDetectionId(null);
+          }}
+          role="dialog"
+          aria-modal="true"
+          aria-label="Recent Email Detections"
+        >
+          <div
+            className="application-modal detections-modal"
+            onClick={(event) => event.stopPropagation()}
+          >
+            <div className="application-modal-heading">
+              <div>
+                <h2>Recent Email Detections</h2>
+                <p>
+                  Review automatically classified emails and correct any
+                  misclassified category or fields.
+                </p>
+              </div>
+              <button
+                type="button"
+                className="application-modal-close"
+                onClick={() => {
+                  setDetectionsModalOpen(false);
+                  setEditingDetectionId(null);
+                }}
+                aria-label="Close modal"
+              >
+                ×
+              </button>
+            </div>
+
+            <div className="detections-list">
+              {emailDetections.map((item) => {
+                const isEditing = editingDetectionId === item.id;
+                return (
+                  <div key={item.id} className="detection-item-card">
+                    <div className="detection-item-top">
+                      <div>
+                        <strong>{item.email_subject || "(No subject)"}</strong>
+                        <p className="detection-item-meta">
+                          {item.email_category || item.processing_status} ·{" "}
+                          {item.detected_company || "Unknown company"}
+                          {item.detected_role ? ` · ${item.detected_role}` : ""}
+                          {item.detected_status
+                            ? ` · ${item.detected_status}`
+                            : ""}
+                        </p>
+                      </div>
+                      {!isEditing && (
+                        <button
+                          type="button"
+                          className="detection-edit-btn"
+                          onClick={() => startEditDetection(item)}
+                        >
+                          <Pencil size={13} />
+                          Correct
+                        </button>
+                      )}
+                    </div>
+
+                    {isEditing && (
+                      <form
+                        className="detection-edit-form"
+                        onSubmit={handleSaveDetectionCorrection}
+                      >
+                        <div className="detection-edit-grid">
+                          <select
+                            value={detectionForm.email_category}
+                            onChange={(e) =>
+                              setDetectionForm((prev) => ({
+                                ...prev,
+                                email_category: e.target.value,
+                              }))
+                            }
+                          >
+                            {EMAIL_CATEGORIES.map((cat) => (
+                              <option key={cat} value={cat}>
+                                {cat}
+                              </option>
+                            ))}
+                          </select>
+                          <input
+                            type="text"
+                            placeholder="Company"
+                            value={detectionForm.detected_company}
+                            onChange={(e) =>
+                              setDetectionForm((prev) => ({
+                                ...prev,
+                                detected_company: e.target.value,
+                              }))
+                            }
+                          />
+                          <input
+                            type="text"
+                            placeholder="Role"
+                            value={detectionForm.detected_role}
+                            onChange={(e) =>
+                              setDetectionForm((prev) => ({
+                                ...prev,
+                                detected_role: e.target.value,
+                              }))
+                            }
+                          />
+                          <select
+                            value={detectionForm.detected_status}
+                            onChange={(e) =>
+                              setDetectionForm((prev) => ({
+                                ...prev,
+                                detected_status: e.target.value,
+                              }))
+                            }
+                          >
+                            <option value="">No status</option>
+                            {ALLOWED_STATUSES.map((st) => (
+                              <option key={st} value={st}>
+                                {st}
+                              </option>
+                            ))}
+                          </select>
+                        </div>
+                        <div className="detection-edit-actions">
+                          <button
+                            type="button"
+                            className="application-cancel-btn"
+                            onClick={() => setEditingDetectionId(null)}
+                          >
+                            Cancel
+                          </button>
+                          <button
+                            type="submit"
+                            className="application-submit-btn"
+                            disabled={savingDetection}
+                          >
+                            {savingDetection ? "Saving..." : "Save Correction"}
+                          </button>
+                        </div>
+                      </form>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
           </div>
         </div>
       )}

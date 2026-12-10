@@ -5,7 +5,7 @@ import {
 import { stripHtmlToText } from "./jobEmailExtractor.ts";
 
 export const DEFAULT_JOB_GMAIL_QUERY =
-  '-in:chats -in:drafts ("thank you for applying" OR "application received" OR "we received your application" OR "application confirmation" OR "your application" OR "interview invitation" OR "schedule an interview" OR "interview" OR "online assessment" OR "coding challenge" OR "online test" OR "shortlisted" OR "next round" OR "offer letter" OR "pleased to offer" OR "offer of employment" OR "regret to inform" OR "not moving forward" OR "other candidates")';
+  '-in:chats -in:drafts ("thank you for applying" OR "application received" OR "we received your application" OR "application confirmation" OR "your application" OR "interview invitation" OR "schedule an interview" OR "interview" OR "online assessment" OR "coding challenge" OR "online test" OR "assessment" OR "shortlisted" OR "next round" OR "offer letter" OR "pleased to offer" OR "offer of employment" OR "offer accepted" OR "withdrew" OR "withdrawn" OR "regret to inform" OR "not moving forward" OR "other candidates")';
 
 export const RECENT_FALLBACK_GMAIL_QUERY = `${DEFAULT_JOB_GMAIL_QUERY} newer_than:14d`;
 
@@ -353,6 +353,7 @@ export interface ParsedGmailMessage {
   internalDateMs: number | null;
   subject: string;
   fromHeader: string;
+  replyToHeader?: string;
   snippet: string;
   plainTextBody: string;
   htmlBody: string;
@@ -464,6 +465,7 @@ export async function fetchGmailMessageDetails(
     internalDateMs: raw.internalDate ? Number(raw.internalDate) : null,
     subject: findHeader("Subject") || "(No subject)",
     fromHeader: findHeader("From"),
+    replyToHeader: findHeader("Reply-To") || undefined,
     snippet: raw.snippet || "",
     plainTextBody: plainTextBody.slice(0, MAX_BODY_CHARS),
     htmlBody: "",

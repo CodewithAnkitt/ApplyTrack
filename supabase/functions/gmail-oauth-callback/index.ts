@@ -72,6 +72,7 @@ Deno.serve(async (req: Request) => {
   }
 
   const sql = postgres(dbUrl, { max: 1, prepare: false, idle_timeout: 5 });
+  let stage = "state_consume";
 
   try {
     // Atomically consume single-use state nonce to block replay attacks
@@ -207,11 +208,13 @@ Deno.serve(async (req: Request) => {
       }
     }
 
+    stage = "token_encryption";
     const encryptedRefresh = refreshToken
       ? await encryptRefreshToken(refreshToken)
       : null;
 
     await sql.begin(async (tx) => {
+      stage = "connected_account_insert";
       const upsertedAccounts = await tx`
         INSERT INTO public.connected_email_accounts (
           user_id,
@@ -251,6 +254,7 @@ Deno.serve(async (req: Request) => {
       const accountId = upsertedAccounts[0].id as string;
 
       if (encryptedRefresh) {
+        stage = "encrypted_token_insert";
         await tx`
           INSERT INTO private.gmail_oauth_tokens (
             email_account_id,
@@ -289,7 +293,25 @@ Deno.serve(async (req: Request) => {
     return redirectWithStatus(safeOrigin, {
       gmail_oauth: "connected",
     });
-  } catch {
+  } catch (err) {
+    const errObj = err && typeof err === "object" ? (err as Record<string, unknown>) : {};
+    const rawMsg = err instanceof Error ? err.message : typeof errObj.message === "string" ? errObj.message : "Unknown error";
+    const safeMsg = rawMsg
+      .replace(/v1:[A-Za-z0-9_-]+:[A-Za-z0-9_-]+/g, "[redacted_token]")
+      .replace(/\b[0-9a-fA-F]{32,}\b/g, "[redacted_hex]")
+      .slice(0, 180);
+
+    console.error(
+      "gmail-oauth-callback server_error:",
+      JSON.stringify({
+        stage,
+        name: typeof errObj.name === "string" ? errObj.name : "Error",
+        code: typeof errObj.code === "string" ? errObj.code : null,
+        constraint: typeof errObj.constraint_name === "string" ? errObj.constraint_name : typeof errObj.constraint === "string" ? errObj.constraint : null,
+        message: safeMsg,
+      })
+    );
+
     return redirectWithStatus(safeOrigin, {
       gmail_oauth: "error",
       gmail_reason: "server_error",

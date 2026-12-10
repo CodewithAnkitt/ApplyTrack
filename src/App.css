@@ -1,4 +1,3 @@
-
 #root {
   min-height: 100vh;
 }
@@ -68,7 +67,7 @@
   flex-direction: column;
 }
 
-.login-form > label {
+.login-form>label {
   margin-bottom: 10px;
   color: #202939;
   font-size: 15px;
@@ -706,6 +705,7 @@
     margin-top: 30px;
   }
 }
+
 .auth-message {
   display: flex;
   align-items: flex-start;
@@ -1102,7 +1102,7 @@
 }
 
 .status-legend-item,
-.status-legend-item > span {
+.status-legend-item>span {
   display: flex;
   align-items: center;
 }
@@ -1112,7 +1112,7 @@
   gap: 8px;
 }
 
-.status-legend-item > span {
+.status-legend-item>span {
   gap: 8px;
   color: #475569;
   font-size: 13.5px;
@@ -1843,7 +1843,7 @@
   background: rgba(255, 255, 255, 0.9);
 }
 
-.auto-applications-page .application-summary-card > div:nth-child(2) {
+.auto-applications-page .application-summary-card>div:nth-child(2) {
   flex: 1;
   min-width: 0;
 }
@@ -1931,9 +1931,7 @@
 .auto-applications-toolbar {
   display: grid;
   grid-template-columns:
-    minmax(210px, 1.7fr)
-    repeat(3, minmax(130px, 0.85fr))
-    auto;
+    minmax(210px, 1.7fr) repeat(3, minmax(130px, 0.85fr)) auto;
   align-items: center;
   gap: 12px;
   padding: 16px 0;
@@ -2286,7 +2284,7 @@
   line-height: 1.5;
 }
 
-.auto-applications-page .application-modal-heading > button {
+.auto-applications-page .application-modal-heading>button {
   width: 37px;
   height: 37px;
   display: flex;
@@ -2301,7 +2299,7 @@
   transition: background 0.2s ease;
 }
 
-.auto-applications-page .application-modal-heading > button:hover {
+.auto-applications-page .application-modal-heading>button:hover {
   background: #e8edf5;
 }
 
@@ -2348,7 +2346,7 @@
   gap: 0;
 }
 
-.auto-applications-page .application-details > div {
+.auto-applications-page .application-details>div {
   display: flex;
   flex-direction: column;
   gap: 6px;
@@ -2815,7 +2813,7 @@
 }
 
 [data-theme="dark"] .application-details-company,
-[data-theme="dark"] .auto-applications-page .application-details > div {
+[data-theme="dark"] .auto-applications-page .application-details>div {
   border-color: #34445e;
 }
 
@@ -3002,7 +3000,7 @@
   gap: 12px;
 }
 
-.application-form-row > div {
+.application-form-row>div {
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -3474,7 +3472,7 @@
   background: #3478f6;
 }
 
-.reminder-calendar > svg {
+.reminder-calendar>svg {
   margin-top: 9px;
   color: #3478f6;
 }
@@ -3826,7 +3824,7 @@
   padding: 17px 5px 3px;
 }
 
-.interview-pagination > span {
+.interview-pagination>span {
   color: #718096;
   font-size: 12px;
 }
@@ -3910,7 +3908,7 @@
   font-size: 12px;
 }
 
-.interview-modal-heading > button {
+.interview-modal-heading>button {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -3961,7 +3959,7 @@
   gap: 12px;
 }
 
-.interview-form-row > div {
+.interview-form-row>div {
   display: flex;
   flex-direction: column;
   gap: 9px;
@@ -4083,7 +4081,7 @@
   gap: 14px;
 }
 
-.interview-details > div {
+.interview-details>div {
   display: flex;
   flex-direction: column;
   gap: 5px;
@@ -4255,7 +4253,7 @@
   border-radius: 10px;
 }
 
-.calendar-summary-card > svg {
+.calendar-summary-card>svg {
   flex-shrink: 0;
 }
 
@@ -4335,7 +4333,7 @@
   gap: 7px;
 }
 
-.calendar-period-controls > button,
+.calendar-period-controls>button,
 .calendar-view-switch button {
   height: 38px;
   display: flex;
@@ -4348,11 +4346,11 @@
   cursor: pointer;
 }
 
-.calendar-period-controls > button {
+.calendar-period-controls>button {
   width: 38px;
 }
 
-.calendar-period-controls > button:hover,
+.calendar-period-controls>button:hover,
 .calendar-view-switch button:hover {
   background: #edf4ff;
   border-color: #bcd2ff;
@@ -4655,7 +4653,7 @@
   background: #8b5bd6;
 }
 
-.calendar-day-event-card > div:nth-child(2) {
+.calendar-day-event-card>div:nth-child(2) {
   flex: 1;
   display: flex;
   flex-direction: column;
@@ -4672,7 +4670,7 @@
   font-size: 11px;
 }
 
-.calendar-day-event-card > button {
+.calendar-day-event-card>button {
   width: 34px;
   height: 34px;
   border: 1px solid #e1e7f0;
@@ -4761,7 +4759,7 @@
   margin-bottom: 14px;
 }
 
-.calendar-side-heading > div {
+.calendar-side-heading>div {
   display: flex;
   align-items: center;
   gap: 9px;
@@ -4774,7 +4772,7 @@
   font-size: 16px;
 }
 
-.calendar-side-heading > span {
+.calendar-side-heading>span {
   color: #8491a3;
   font-size: 10px;
 }
@@ -4908,20 +4906,20 @@
 
 /* Selected Date */
 
-.calendar-selected-date-panel > strong {
+.calendar-selected-date-panel>strong {
   display: block;
   margin-top: 5px;
   color: #17243a;
   font-size: 17px;
 }
 
-.calendar-selected-date-panel > p {
+.calendar-selected-date-panel>p {
   margin: 5px 0 13px;
   color: #8491a3;
   font-size: 11px;
 }
 
-.calendar-selected-date-panel > button {
+.calendar-selected-date-panel>button {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -4983,7 +4981,7 @@
   font-size: 12px;
 }
 
-.calendar-modal-heading > button {
+.calendar-modal-heading>button {
   width: 33px;
   height: 33px;
   display: flex;
@@ -5040,7 +5038,7 @@
   gap: 12px;
 }
 
-.calendar-form-row > div {
+.calendar-form-row>div {
   display: flex;
   flex-direction: column;
   gap: 9px;
@@ -5099,7 +5097,7 @@
   gap: 13px;
 }
 
-.calendar-event-details > div:not(.calendar-modal-actions) {
+.calendar-event-details>div:not(.calendar-modal-actions) {
   display: flex;
   flex-direction: column;
   gap: 5px;
@@ -5459,11 +5457,11 @@
   padding: 17px;
 }
 
-.calendar-selected-date-panel > strong {
+.calendar-selected-date-panel>strong {
   font-size: 18px;
 }
 
-.calendar-selected-date-panel > p {
+.calendar-selected-date-panel>p {
   font-size: 12px;
 }
 
@@ -5684,7 +5682,7 @@
   margin-bottom: 15px;
 }
 
-.analytics-panel-heading > div {
+.analytics-panel-heading>div {
   display: flex;
   align-items: center;
   gap: 10px;
@@ -6567,7 +6565,7 @@
   background: #f7faff;
 }
 
-.settings-theme-card > span {
+.settings-theme-card>span {
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -6576,7 +6574,7 @@
   font-weight: 650;
 }
 
-.settings-theme-card > svg:last-child {
+.settings-theme-card>svg:last-child {
   position: absolute;
   top: 15px;
   right: 15px;
@@ -6660,7 +6658,7 @@
   color: #2868ed;
 }
 
-.settings-privacy-panel > div:nth-child(2) {
+.settings-privacy-panel>div:nth-child(2) {
   flex: 1;
 }
 
@@ -6709,7 +6707,9 @@
 }
 
 @keyframes settings-spin {
-  to { transform: rotate(360deg); }
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 /* Responsive */
@@ -6792,7 +6792,7 @@
     flex-wrap: wrap;
   }
 
-  .settings-privacy-panel > div:nth-child(2) {
+  .settings-privacy-panel>div:nth-child(2) {
     min-width: 65%;
   }
 
@@ -6876,7 +6876,7 @@
 [data-theme="dark"] .stat-card-info p,
 [data-theme="dark"] .panel-heading p,
 [data-theme="dark"] .status-chart-center span,
-[data-theme="dark"] .status-legend-item > span,
+[data-theme="dark"] .status-legend-item>span,
 [data-theme="dark"] .status-legend-item strong {
   color: #a5b2c5;
 }
@@ -6995,11 +6995,11 @@
   color: #cbd5e1;
 }
 
-[data-theme="dark"] .application-details > div {
+[data-theme="dark"] .application-details>div {
   border-bottom-color: #35465e;
 }
 
-[data-theme="dark"] .application-modal-heading > button {
+[data-theme="dark"] .application-modal-heading>button {
   background: #26364d;
   color: #dce5f1;
 }
@@ -7312,4 +7312,536 @@
 .interview-table-panel,
 .settings-card {
   transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+/* Phase 6: Email Intelligence & Detections UI */
+.gmail-detections-trigger-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.gmail-view-detections-btn {
+  padding: 3px 9px;
+  border: 1px solid #cbd9f6;
+  border-radius: 6px;
+  background: #f0f6ff;
+  color: #2563eb;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.gmail-view-detections-btn:hover {
+  background: #e2eeff;
+}
+
+.application-intelligence-box {
+  margin-top: 16px;
+  padding: 14px;
+  border: 1px solid #dbe6fb;
+  border-radius: 10px;
+  background: #f6f9ff;
+}
+
+.application-intelligence-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.application-intelligence-header strong {
+  font-size: 14px;
+  color: #1e293b;
+}
+
+.intelligence-category-pill {
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: #e0ecff;
+  color: #1d4ed8;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.intelligence-line {
+  margin: 5px 0;
+  font-size: 13px;
+  color: #334155;
+}
+
+.intelligence-line span {
+  font-weight: 600;
+  color: #475569;
+}
+
+.intelligence-instructions {
+  margin: 8px 0 0 18px;
+  padding: 0;
+  font-size: 13px;
+  color: #334155;
+}
+
+.intelligence-audit-list {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid #e2e8f0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 12px;
+  color: #475569;
+}
+
+.intelligence-audit-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.detections-modal {
+  max-width: 720px;
+}
+
+.detections-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-height: 62vh;
+  overflow-y: auto;
+  margin-top: 10px;
+}
+
+.detection-item-card {
+  padding: 12px 14px;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  background: #ffffff;
+}
+
+.detection-item-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.detection-item-top strong {
+  font-size: 14px;
+  color: #1e293b;
+}
+
+.detection-item-meta {
+  margin: 4px 0 0;
+  font-size: 12.5px;
+  color: #64748b;
+}
+
+.detection-edit-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  border: 1px solid #cbd5e1;
+  border-radius: 7px;
+  background: #f8fafc;
+  color: #334155;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.detection-edit-form {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid #edf2f7;
+}
+
+.detection-edit-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.detection-edit-grid input,
+.detection-edit-grid select {
+  padding: 8px 10px;
+  border: 1px solid #cbd5e1;
+  border-radius: 7px;
+  font-size: 13px;
+}
+
+.detection-edit-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+[data-theme="dark"] .gmail-view-detections-btn {
+  background: #1e3352;
+  border-color: #35507c;
+  color: #93c5fd;
+}
+
+[data-theme="dark"] .application-intelligence-box {
+  background: #1f2e45;
+  border-color: #34445e;
+}
+
+[data-theme="dark"] .application-intelligence-header strong,
+[data-theme="dark"] .detection-item-top strong {
+  color: #e5eaf3;
+}
+
+[data-theme="dark"] .intelligence-line,
+[data-theme="dark"] .intelligence-instructions,
+[data-theme="dark"] .intelligence-audit-list,
+[data-theme="dark"] .detection-item-meta {
+  color: #b7c4d6;
+}
+
+[data-theme="dark"] .intelligence-category-pill {
+  background: #274066;
+  color: #93c5fd;
+}
+
+[data-theme="dark"] .detection-item-card {
+  background: #1c293d;
+  border-color: #34445e;
+}
+
+[data-theme="dark"] .detection-edit-btn {
+  background: #24354f;
+  border-color: #3c4f6d;
+  color: #dce6f5;
+}
+
+[data-theme="dark"] .detection-edit-grid input,
+[data-theme="dark"] .detection-edit-grid select {
+  background: #162133;
+  border-color: #34445e;
+  color: #e5eaf3;
+}
+
+/* Modern Login & Auth Motion Enhancements */
+@keyframes authCardEnter {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.985);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes authAmbientShift {
+  0% {
+    background-position: 0% 50%;
+  }
+
+  50% {
+    background-position: 100% 50%;
+  }
+
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+@keyframes authStaggerIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.login-page {
+  position: relative;
+  background: linear-gradient(125deg, #eef4ff 0%, #f8fafc 45%, #e6f0ff 100%);
+  background-size: 200% 200%;
+  animation: authAmbientShift 14s ease infinite;
+}
+
+.login-page .login-section {
+  background: transparent;
+}
+
+.login-page .login-content {
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(214, 226, 248, 0.9);
+  border-radius: 20px;
+  padding: 36px 34px;
+  box-shadow:
+    0 20px 50px rgba(30, 58, 138, 0.08),
+    0 4px 14px rgba(15, 23, 42, 0.04);
+  animation: authCardEnter 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.login-page .brand {
+  animation: authStaggerIn 0.4s ease 0.05s both;
+}
+
+.login-page .brand-icon {
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+  box-shadow: 0 8px 20px rgba(52, 120, 246, 0.25);
+}
+
+.login-page .brand:hover .brand-icon {
+  transform: translateY(-2px) rotate(-3deg);
+  box-shadow: 0 12px 24px rgba(52, 120, 246, 0.32);
+}
+
+.login-page .welcome {
+  animation: authStaggerIn 0.4s ease 0.1s both;
+}
+
+.login-page .login-form {
+  animation: authStaggerIn 0.45s ease 0.15s both;
+}
+
+.login-page .input-wrapper {
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.15s ease;
+}
+
+.login-page .input-wrapper:focus-within {
+  border-color: #3478f6;
+  box-shadow: 0 0 0 4px rgba(52, 120, 246, 0.14);
+  transform: translateY(-1px);
+}
+
+.login-page .sign-in-button,
+.login-page .register-button,
+.login-page .google-auth-button {
+  transition: transform 0.18s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+}
+
+.login-page .sign-in-button:hover:not(:disabled),
+.login-page .register-button:hover:not(:disabled) {
+  transform: translateY(-1.5px);
+  box-shadow: 0 10px 24px rgba(37, 99, 235, 0.28);
+}
+
+.login-page .google-auth-button:hover:not(:disabled) {
+  transform: translateY(-1.5px);
+  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.08);
+}
+
+.login-page .sign-in-button:active:not(:disabled),
+.login-page .register-button:active:not(:disabled),
+.login-page .google-auth-button:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+@media (max-width: 600px) {
+  .login-page .login-content {
+    padding: 26px 20px;
+    border-radius: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  .login-page,
+  .login-page .login-content,
+  .login-page .brand,
+  .login-page .welcome,
+  .login-page .login-form {
+    animation: none !important;
+  }
+}
+
+/* Classy Compact Auth Card & Premium Color Palette */
+@keyframes authOrbFloatA {
+
+  0%,
+  100% {
+    transform: translate(0, 0) scale(1);
+  }
+
+  50% {
+    transform: translate(26px, -18px) scale(1.06);
+  }
+}
+
+@keyframes authOrbFloatB {
+
+  0%,
+  100% {
+    transform: translate(0, 0) scale(1);
+  }
+
+  50% {
+    transform: translate(-22px, 20px) scale(1.08);
+  }
+}
+
+.login-page {
+  overflow: hidden;
+  background: radial-gradient(circle at 15% 20%, #1e293b 0%, #0f172a 55%, #090d16 100%) !important;
+  animation: none !important;
+}
+
+.login-page::before,
+.login-page::after {
+  content: "";
+  position: fixed;
+  border-radius: 999px;
+  filter: blur(80px);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.login-page::before {
+  width: 360px;
+  height: 360px;
+  top: -80px;
+  left: -60px;
+  background: rgba(56, 189, 248, 0.22);
+  animation: authOrbFloatA 11s ease-in-out infinite;
+}
+
+.login-page::after {
+  width: 420px;
+  height: 420px;
+  right: -90px;
+  bottom: -100px;
+  background: rgba(99, 102, 241, 0.22);
+  animation: authOrbFloatB 13s ease-in-out infinite;
+}
+
+.login-page .login-section {
+  position: relative;
+  z-index: 1;
+  padding: 20px 16px;
+}
+
+.login-page .login-content {
+  width: 100%;
+  max-width: 400px !important;
+  padding: 28px 26px !important;
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.96) !important;
+  border: 1px solid rgba(255, 255, 255, 0.65);
+  box-shadow:
+    0 24px 60px rgba(2, 6, 23, 0.45),
+    0 0 0 1px rgba(148, 163, 184, 0.14);
+}
+
+.login-page .brand {
+  margin-bottom: 16px !important;
+}
+
+.login-page .brand-icon {
+  width: 38px !important;
+  height: 38px !important;
+  border-radius: 11px !important;
+  background: linear-gradient(135deg, #2563eb 0%, #4f46e5 100%) !important;
+}
+
+.login-page .brand span {
+  font-size: 20px !important;
+  letter-spacing: -0.02em;
+}
+
+.login-page .welcome {
+  margin-bottom: 18px !important;
+}
+
+.login-page .welcome h1 {
+  font-size: 22px !important;
+  margin-bottom: 4px !important;
+  color: #0f172a;
+}
+
+.login-page .welcome p {
+  font-size: 13.5px !important;
+  color: #64748b;
+}
+
+.login-page .login-form>label {
+  font-size: 12.5px !important;
+  margin-bottom: 5px !important;
+  color: #334155;
+}
+
+.login-page .input-wrapper {
+  height: 42px !important;
+  margin-bottom: 12px !important;
+  border-radius: 10px !important;
+  padding: 0 12px !important;
+}
+
+.login-page .input-wrapper input {
+  font-size: 13.5px !important;
+}
+
+.login-page .form-options {
+  margin: 4px 0 14px !important;
+  font-size: 12.5px !important;
+}
+
+.login-page .sign-in-button,
+.login-page .register-button {
+  height: 42px !important;
+  border-radius: 10px !important;
+  font-size: 14px !important;
+  background: linear-gradient(135deg, #2563eb 0%, #4f46e5 100%) !important;
+}
+
+.login-page .auth-divider {
+  margin: 14px 0 !important;
+}
+
+.login-page .google-auth-button {
+  height: 42px !important;
+  border-radius: 10px !important;
+  font-size: 13.5px !important;
+}
+
+.login-page .signup-prompt {
+  margin-top: 14px !important;
+  font-size: 13px !important;
+}
+
+@media (max-width: 480px) {
+  .login-page .login-content {
+    padding: 22px 18px !important;
+    border-radius: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  .login-page::before,
+  .login-page::after {
+    animation: none !important;
+  }
+}
+
+/* Larger balanced Aurora Glass Auth Card */
+.aurora-card-wrap {
+  max-width: 465px;
+}
+
+.aurora-glass-card {
+  padding: 36px 34px;
+}
+
+.aurora-field,
+.aurora-cta,
+.aurora-social-btn {
+  height: 48px;
 }

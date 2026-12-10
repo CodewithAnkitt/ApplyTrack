@@ -16,21 +16,19 @@ import {
   getCorsHeaders,
   timingSafeEqualStrings,
 } from "../_shared/gmailSecurity.ts";
-import { extractJobEmailData } from "../_shared/jobEmailExtractor.ts";
+import { classifyAndExtractJobEmail } from "../_shared/jobEmailExtractor.ts";
+import {
+  buildNewApplicationSyncMetadata,
+  buildUpdatedApplicationFields,
+  findBestApplicationMatch,
+  type ExistingApplicationCandidate,
+} from "../_shared/jobMatchingEngine.ts";
 
 const UUID_PATTERN =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 const BATCH_SIZE = 10;
 const FETCH_CONCURRENCY = 5;
-
-const STATUS_PROGRESSION: Record<string, number> = {
-  Applied: 1,
-  Interview: 2,
-  Offer: 3,
-  Rejected: 4,
-  Withdrawn: 4,
-};
 
 type SyncMode = "incremental" | "historical" | "history_fallback";
 type SyncRequestMode = "auto" | "incremental" | "historical";
@@ -62,20 +60,9 @@ function jsonResponse(
   });
 }
 
-function shouldUpgradeApplicationStatus(
-  currentStatus: string,
-  incomingStatus: string
-): boolean {
-  if (currentStatus === incomingStatus) return false;
-  if (currentStatus === "Offer" || currentStatus === "Withdrawn") return false;
-  const currentRank = STATUS_PROGRESSION[currentStatus] || 0;
-  const incomingRank = STATUS_PROGRESSION[incomingStatus] || 0;
-  return incomingRank > currentRank;
-}
-
 function isNonAtsDomain(domain: string | null): boolean {
   if (!domain) return false;
-  return !/(?:gmail\.com|outlook\.com|yahoo\.com|greenhouse|lever\.co|ashbyhq\.com|workday|icims|smartrecruiters|jobvite|linkedin\.com|indeed\.com|naukri\.com|hackerrank|codesignal|codility|calendly)/i.test(
+  return !/(?:gmail\.com|googlemail\.com|outlook\.com|hotmail\.com|yahoo\.com|icloud\.com|greenhouse|lever\.co|ashbyhq\.com|workday|icims|smartrecruiters|jobvite|workable|rippling|bamboohr|linkedin\.com|indeed\.com|naukri\.com|hackerrank|codesignal|codility|karat|mettl|calendly|docusign)/i.test(
     domain
   );
 }
@@ -340,15 +327,26 @@ async function syncSingleGmailAccount(
     let interviewsUpserted = 0;
 
     for (const message of parsedMessages) {
-      const extracted = extractJobEmailData({
-        messageId: message.id,
-        threadId: message.threadId,
-        internalDateMs: message.internalDateMs,
-        subject: message.subject,
-        fromHeader: message.fromHeader,
-        snippet: message.snippet,
-        plainTextBody: message.plainTextBody,
-      });
+      const extracted = await classifyAndExtractJobEmail(
+        {
+          messageId: message.id,
+          threadId: message.threadId,
+          internalDateMs: message.internalDateMs,
+          subject: message.subject,
+          fromHeader: message.fromHeader,
+          replyToHeader: message.replyToHeader,
+          snippet: message.snippet,
+          plainTextBody: message.plainTextBody,
+        },
+        {
+          localAiEndpoint: Deno.env.get("LOCAL_AI_ENDPOINT") || null,
+          localAiModel: Deno.env.get("LOCAL_AI_MODEL") || null,
+        }
+      );
+
+      const nonAtsDomain = isNonAtsDomain(extracted.senderDomain)
+        ? extracted.senderDomain?.toLowerCase() || null
+        : null;
 
       await sql.begin(async (tx) => {
         const insertedHistory = await tx`
@@ -356,10 +354,13 @@ async function syncSingleGmailAccount(
             user_id,
             email_account_id,
             email_message_id,
+            thread_id,
+            sender_domain,
             email_subject,
             detected_company,
             detected_role,
             detected_status,
+            email_category,
             extracted_details,
             processing_status,
             processed_at
@@ -367,18 +368,30 @@ async function syncSingleGmailAccount(
             ${authenticatedUserId}::uuid,
             ${account.id}::uuid,
             ${message.id},
+            ${message.threadId || null},
+            ${extracted.senderDomain},
             ${message.subject.slice(0, 300)},
             ${extracted.company},
             ${extracted.role},
             ${extracted.status},
+            ${extracted.emailCategory},
             ${JSON.stringify({
               senderDomain: extracted.senderDomain,
               emailDate: extracted.emailDate,
+              appliedDate: extracted.appliedDate,
+              location: extracted.location,
+              jobType: extracted.jobType,
+              jobUrl: extracted.jobUrl,
               confidence: extracted.confidence,
+              extractionMethod: extracted.extractionMethod,
+              aiMetadata: extracted.aiMetadata,
               skipReason: extracted.skipReason,
               nextStep: extracted.nextStep,
               interview: extracted.interview,
               assessment: extracted.assessment,
+              recruiter: extracted.recruiter,
+              offerDetails: extracted.offerDetails,
+              importantInstructions: extracted.importantInstructions,
             })}::jsonb,
             ${extracted.isJobEmail ? "Processed" : "Skipped"},
             now()
@@ -395,102 +408,115 @@ async function syncSingleGmailAccount(
 
         const historyId = insertedHistory[0].id as string;
 
-        if (!extracted.isJobEmail || !extracted.company || !extracted.status) {
+        if (!extracted.isJobEmail) {
           skippedCount += 1;
           return;
         }
 
-        const normalizedCompany = extracted.company.trim().toLowerCase();
-        const domainCandidate = isNonAtsDomain(extracted.senderDomain)
-          ? extracted.senderDomain?.toLowerCase() || null
+        const normalizedCompany = extracted.company
+          ? extracted.company.trim().toLowerCase()
           : null;
 
-        const companyRows = await tx`
-          SELECT id
-          FROM public.companies
-          WHERE normalized_name = ${normalizedCompany}
-             OR (${domainCandidate}::text IS NOT NULL AND lower(domain) = ${domainCandidate})
-          LIMIT 1
-        `;
+        const companyRows =
+          normalizedCompany || nonAtsDomain
+            ? await tx`
+                SELECT id
+                FROM public.companies
+                WHERE (${normalizedCompany}::text IS NOT NULL AND normalized_name = ${normalizedCompany})
+                   OR (${nonAtsDomain}::text IS NOT NULL AND lower(domain) = ${nonAtsDomain})
+                LIMIT 1
+              `
+            : [];
         const resolvedCompanyId =
           companyRows.length > 0 ? (companyRows[0].id as string) : null;
 
-        const roleLabel = extracted.role || "Role Unspecified";
-        const normalizedRole = roleLabel.trim().toLowerCase();
+        let threadMatchedApplicationId: string | null = null;
+        if (message.threadId) {
+          const threadRows = await tx`
+            SELECT application_id
+            FROM public.email_sync_history
+            WHERE user_id = ${authenticatedUserId}::uuid
+              AND thread_id = ${message.threadId}
+              AND application_id IS NOT NULL
+            ORDER BY processed_at DESC
+            LIMIT 1
+          `;
+          if (threadRows.length > 0) {
+            threadMatchedApplicationId = threadRows[0].application_id as string;
+          }
+        }
 
-        const existingAppRows = await tx`
-          SELECT id, role, status, applied_on, next_step, job_url, location, job_type, company_id
+        const candidateApps = (await tx`
+          SELECT
+            id,
+            company,
+            role,
+            status,
+            applied_on::text AS applied_on,
+            next_step,
+            job_url,
+            location,
+            job_type,
+            company_id,
+            sync_metadata
           FROM public.applications
           WHERE user_id = ${authenticatedUserId}::uuid
-            AND lower(trim(company)) = ${normalizedCompany}
-            AND (
-              lower(trim(role)) = ${normalizedRole}
-              OR (
-                ${normalizedRole} <> 'role unspecified'
-                AND lower(trim(role)) = 'role unspecified'
-              )
-            )
-          ORDER BY (lower(trim(role)) = ${normalizedRole}) DESC, created_at ASC
-          LIMIT 1
-        `;
+        `) as unknown as ExistingApplicationCandidate[];
 
-        let applicationId: string;
+        const matchResult = findBestApplicationMatch(candidateApps, extracted, {
+          threadMatchedApplicationId,
+          resolvedCompanyId,
+          nonAtsSenderDomain: nonAtsDomain,
+        });
 
-        if (existingAppRows.length > 0) {
-          const existingApp = existingAppRows[0] as {
-            id: string;
-            role: string;
-            status: string;
-            applied_on: string | null;
-            next_step: string | null;
-            job_url: string | null;
-            location: string | null;
-            job_type: string | null;
-            company_id: string | null;
-          };
+        let applicationId: string | null = null;
+        let roleLabel = extracted.role || "Role Unspecified";
+        let resolvedCompanyLabel = extracted.company;
 
-          applicationId = existingApp.id;
-          const nextStatus = shouldUpgradeApplicationStatus(
-            existingApp.status,
-            extracted.status
-          )
-            ? extracted.status
-            : existingApp.status;
+        if (matchResult.application && matchResult.matchedBy) {
+          applicationId = matchResult.application.id;
+          resolvedCompanyLabel =
+            matchResult.application.company || extracted.company;
 
-          const nextRole =
-            existingApp.role.trim().toLowerCase() === "role unspecified" &&
-            normalizedRole !== "role unspecified"
-              ? roleLabel
-              : existingApp.role;
+          const { updates } = buildUpdatedApplicationFields(
+            matchResult.application,
+            extracted,
+            {
+              messageId: message.id,
+              threadId: message.threadId,
+              matchedBy: matchResult.matchedBy,
+              resolvedCompanyId,
+              nonAtsSenderDomain: nonAtsDomain,
+            }
+          );
 
-          const earliestAppliedOn =
-            existingApp.applied_on && existingApp.applied_on < extracted.emailDate
-              ? existingApp.applied_on
-              : extracted.emailDate;
-
-          const nextStepValue =
-            nextStatus !== existingApp.status ||
-            (extracted.status === "Interview" && extracted.nextStep)
-              ? extracted.nextStep || existingApp.next_step
-              : existingApp.next_step;
+          roleLabel = updates.role || roleLabel;
 
           await tx`
             UPDATE public.applications
             SET
-              role = ${nextRole},
-              status = ${nextStatus},
-              applied_on = ${earliestAppliedOn}::date,
-              next_step = ${nextStepValue},
-              job_url = COALESCE(job_url, ${extracted.jobUrl}),
-              location = COALESCE(location, ${extracted.location}),
-              job_type = COALESCE(job_type, ${extracted.jobType}),
-              company_id = COALESCE(company_id, ${resolvedCompanyId}::uuid),
+              role = ${updates.role},
+              status = ${updates.status},
+              applied_on = ${updates.applied_on}::date,
+              next_step = ${updates.next_step},
+              job_url = ${updates.job_url},
+              location = ${updates.location},
+              job_type = ${updates.job_type},
+              company_id = ${updates.company_id}::uuid,
+              sync_metadata = ${JSON.stringify(updates.sync_metadata)}::jsonb,
               updated_at = now()
             WHERE id = ${applicationId}::uuid
               AND user_id = ${authenticatedUserId}::uuid
           `;
           applicationsUpdated += 1;
-        } else {
+        } else if (extracted.company && extracted.status) {
+          const initialMetadata = buildNewApplicationSyncMetadata(extracted, {
+            messageId: message.id,
+            threadId: message.threadId,
+            nonAtsSenderDomain: nonAtsDomain,
+          });
+          const effectiveAppliedOn = extracted.appliedDate || extracted.emailDate;
+
           const createdApps = await tx`
             INSERT INTO public.applications (
               user_id,
@@ -503,28 +529,49 @@ async function syncSingleGmailAccount(
               job_type,
               next_step,
               source,
-              company_id
+              company_id,
+              sync_metadata
             ) VALUES (
               ${authenticatedUserId}::uuid,
               ${extracted.company},
               ${roleLabel},
               ${extracted.status},
-              ${extracted.emailDate}::date,
+              ${effectiveAppliedOn}::date,
               ${extracted.jobUrl},
               ${extracted.location},
               ${extracted.jobType},
               ${extracted.nextStep},
               'AI',
-              ${resolvedCompanyId}::uuid
+              ${resolvedCompanyId}::uuid,
+              ${JSON.stringify(initialMetadata)}::jsonb
             )
             RETURNING id
           `;
           applicationId = createdApps[0].id as string;
           applicationsCreated += 1;
+        } else {
+          // Unlinked "Other job-related email" or missing company+status remains in email_sync_history for user review
+          skippedCount += 1;
+          return;
         }
 
-        if (extracted.interview?.interviewDate) {
+        if (extracted.assessment?.completed && applicationId) {
+          await tx`
+            UPDATE public.interviews
+            SET
+              status = 'Completed',
+              updated_at = now()
+            WHERE user_id = ${authenticatedUserId}::uuid
+              AND application_id = ${applicationId}::uuid
+              AND status IN ('Scheduled', 'Rescheduled')
+              AND lower(round) LIKE '%assessment%'
+          `;
+        }
+
+        if (extracted.interview?.interviewDate && applicationId && resolvedCompanyLabel) {
           const iv = extracted.interview;
+          const matchCompanyLower = resolvedCompanyLabel.trim().toLowerCase();
+          const matchRoleLower = roleLabel.trim().toLowerCase();
 
           let existingInterviews = await tx`
             SELECT id
@@ -534,8 +581,8 @@ async function syncSingleGmailAccount(
               AND (
                 application_id = ${applicationId}::uuid
                 OR (
-                  lower(trim(company)) = ${normalizedCompany}
-                  AND lower(trim(role)) = ${normalizedRole}
+                  lower(trim(company)) = ${matchCompanyLower}
+                  AND lower(trim(role)) = ${matchRoleLower}
                 )
               )
             LIMIT 1
@@ -554,8 +601,8 @@ async function syncSingleGmailAccount(
                 AND (
                   application_id = ${applicationId}::uuid
                   OR (
-                    lower(trim(company)) = ${normalizedCompany}
-                    AND lower(trim(role)) = ${normalizedRole}
+                    lower(trim(company)) = ${matchCompanyLower}
+                    AND lower(trim(role)) = ${matchRoleLower}
                   )
                 )
               ORDER BY interview_date DESC, created_at DESC
@@ -570,8 +617,8 @@ async function syncSingleGmailAccount(
                 application_id = COALESCE(application_id, ${applicationId}::uuid),
                 company_id = COALESCE(company_id, ${resolvedCompanyId}::uuid),
                 interview_date = ${iv.interviewDate}::date,
-                round = ${iv.round},
-                interview_type = ${iv.interviewType},
+                round = COALESCE(${iv.round}, round),
+                interview_type = COALESCE(${iv.interviewType}, interview_type),
                 interview_time = COALESCE(${iv.interviewTime}::time, interview_time),
                 status = ${iv.status},
                 location = COALESCE(${iv.location}, location),
@@ -598,10 +645,10 @@ async function syncSingleGmailAccount(
               ) VALUES (
                 ${authenticatedUserId}::uuid,
                 ${applicationId}::uuid,
-                ${extracted.company},
+                ${resolvedCompanyLabel},
                 ${roleLabel},
-                ${iv.round},
-                ${iv.interviewType},
+                ${iv.round || "Round 1"},
+                ${iv.interviewType || "Online"},
                 ${iv.interviewDate}::date,
                 ${iv.interviewTime}::time,
                 ${iv.status},
